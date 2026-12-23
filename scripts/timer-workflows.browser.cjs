@@ -25,12 +25,18 @@ async function scenario(browser, file, width, lang, name, run, seed = fixture, i
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
   try {
-    if(seed!==null) await page.addInitScript(({key,value})=>{
-      if(!sessionStorage.getItem('qa-seeded')){localStorage.setItem(key,value); sessionStorage.setItem('qa-seeded','1');}
-    },{key:KEY,value:typeof seed==='string'?seed:JSON.stringify({...seed,lang})});
+    const url=pathToFileURL(path.resolve(file)).href;
     if(init) await page.addInitScript(init);
     await page.clock.setFixedTime(T);
-    await page.goto(pathToFileURL(path.resolve(file)).href);
+    if(seed!==null){
+      // Seed exactly once at the real file origin, before any app code opens. Never
+      // reinstall fixtures on reload, in PiP windows, or during document.open().
+      await page.route(url,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Fixture setup</title>'}),{times:1});
+      await page.goto(url);assert.equal(await page.title(),'Fixture setup');
+      await page.evaluate(({key,value})=>localStorage.setItem(key,value),
+        {key:KEY,value:typeof seed==='string'?seed:JSON.stringify({...seed,lang})});
+      await page.reload();
+    }else await page.goto(url);
     await page.locator('#helpButton').waitFor();
     await run(page,width);
     assert.deepEqual(errors,[],'no script/console errors');
@@ -211,4 +217,5 @@ async function main(){
     },'{broken');
   } finally {await browser.close();}
 }
-main().catch(e=>{console.error(e);process.exitCode=1;});
+module.exports={fixture,KEY,T,evidence,readState,scenario,advance,download};
+if(require.main===module) main().catch(e=>{console.error(e);process.exitCode=1;});

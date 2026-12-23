@@ -72,6 +72,20 @@ async function layout(browser,file,lang,width,height){
       await d.waitFor({state:'hidden'}); assert.ok(await $('helpButton').evaluate(el=>el===document.activeElement),'focus returns to Help');
       if(how!=='close')await $('helpButton').click();
     }
+    // Both new opt-in settings and Save stay reachable without moving the page underneath.
+    await $('settingsButton').click();
+    const settings=$('settingsDialog'), panel=settings.locator('.dialog-body');
+    for(const id of ['scaleFlowBreakToggle','hideTaskToggle']){
+      const input=$(id), name=await input.getAttribute('aria-labelledby'), desc=await input.getAttribute('aria-describedby');
+      assert.ok(name&&desc&&await $(name).innerText()&&await $(desc).innerText());
+      assert.equal(await input.isChecked(),false,'setting defaults off');
+      const target=input.locator('..');await target.scrollIntoViewIfNeeded();
+      const box=await target.boundingBox();assert.ok(fits(box,width,height)&&box.width>=44&&box.height>=44,id+' reachable touch target');
+    }
+    assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'settings fit viewport');
+    if(capture)await shot('options');
+    await $('settingsSave').scrollIntoViewIfNeeded();assert.ok(fits(await $('settingsSave').boundingBox(),width,height),'Save reachable');
+    await page.keyboard.press('Escape');await settings.waitFor({state:'hidden'});
     assert.deepEqual(requests,[]);assert.deepEqual(errs,[]);console.log('PASS '+label);
   }catch(e){await shot('failed').catch(()=>{});throw new Error(label+': '+e.message,{cause:e});}finally{await context.close();}
 }

@@ -52,6 +52,8 @@ jobs:
         if ($LASTEXITCODE -ne 0) { throw "Footer browser regression failed." }
         node scripts/timer-workflows.browser.cjs 2>&1 | Tee-Object -FilePath test-results/mobile-footer/timer-workflows.log
         if ($LASTEXITCODE -ne 0) { throw "Timer workflow regression failed." }
+        node scripts/timer-options.browser.cjs 2>&1 | Tee-Object -FilePath test-results/mobile-footer/timer-options.log
+        if ($LASTEXITCODE -ne 0) { throw "Timer option regression failed." }
     - name: Upload browser evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

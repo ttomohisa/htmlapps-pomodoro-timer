@@ -18,9 +18,15 @@ Start a focus session and keep the countdown in a small window above your work. 
 
 **Flow overtime is on by default.** Reaching zero during focus starts counting *up*; it doesn't force a break. Turn Flow off for a fixed stop. **+5** instead extends your countdown by five minutes. You can pause and resume, or record a distraction during a started focus session and undo an accidental tap.
 
+For a longer break after an extended session, enable **Settings → Extend short breaks after Flow** and save. With focus set to 25 minutes and short breaks to 5 minutes, finishing after 50 minutes of actual focus gives you a 10-minute break. Paused time doesn't count. Without Flow overtime you get the usual short break; every fourth round still gets the normal long break.
+
+The ratio comes from the focus and short-break settings when you first press Start. The result is rounded to the nearest minute, with the currently configured short break as the minimum and 60 minutes as the maximum. Adding five minutes to the countdown doesn't earn more break time on its own. Once assigned, the break keeps its length on reload or when you change settings. Reset returns to that assigned length, not an extra five minutes you added manually. The option is off by default. [See timer settings](assets/screenshot-settings-en.png).
+
 ## Picture-in-Picture
 
 When Document Picture-in-Picture is available, the mini timer has its own start/pause, +5 and finish controls. Video PiP shows the timer and task but leaves the controls in the main tab. If neither is available, use the timer in the main tab as usual. Availability depends on the browser, OS and how you opened the HTML. Closing the mini timer doesn't end the session.
+
+To keep a task name out of sight while using the mini timer, enable **Settings → Hide task in mini timer and notifications**, then save. An open mini timer switches to the timer name instead, and new notifications omit the task. This doesn't hide the main tab, history or exports, or recall notifications already shown. If you're sharing your whole screen, the main tab can still reveal the task. If the browser warns that settings couldn't be saved, check the option again after reloading.
 
 ## Keyboard shortcuts
 
@@ -44,7 +50,7 @@ Download `pomodoro-timer.html` from [Releases](https://github.com/ttomohisa/html
 
 ## Privacy and runtime network protection
 
-The app makes no runtime network requests (`connect-src 'none'`). Settings, task text, the current session and history are stored in this browser’s local storage. Reload in the same browser and location to continue. A different site, profile or local file can have separate storage. Private browsing or clearing site data can discard it. Task text is visible in the mini timer and may appear in focus notifications. Opening project links takes you to external websites.
+The app makes no runtime network requests (`connect-src 'none'`). Settings, task text, the current session and history are stored in this browser’s local storage. Reload in the same browser and location to continue. A different site, profile or local file can have separate storage. Private browsing or clearing site data can discard it. Opening project links takes you to external websites.
 
 ## Build, test and release
 

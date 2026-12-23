@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {prepare, publish} = require('../.github/scripts/release.cjs');
 
-const version = '1.0.6', tag = 'v' + version;
+// Exercise a minor bump over the last published patch; the PR's intermediate version was never released.
+const version = '1.1.0', tag = 'v' + version;
 const sha = 'a'.repeat(40), before = 'b'.repeat(40), tip = 'c'.repeat(40);
 const context = {repo:{owner:'ttomohisa', repo:'htmlapps-pomodoro-timer'}, sha, eventName:'push', ref:'refs/heads/main', payload:{before}};
 const fixtureFiles = {'pomodoro-timer.html':Buffer.from('readable HTML'), 'pomodoro-timer-self-extract.html':Buffer.from('self-extract HTML')};
@@ -105,7 +106,7 @@ test('only a stable version increase from main push qualifies; unchanged version
   s.old = '1.2.0';
   await assert.rejects(prepare(args), /must increase/);
   s.old = '1.0.5';
-  await assert.rejects(prepare({...args, version:'1.0.6\n'}), /MAJOR/);
+  await assert.rejects(prepare({...args, version:version + '\n'}), /MAJOR/);
   for (const ctx of [{...context, ref:'refs/heads/topic'},{...context,eventName:'workflow_dispatch'},
     {...context,payload:{before,forced:true}}]) {
     await assert.rejects(prepare({...args, context:ctx}), /only a version increase/i);

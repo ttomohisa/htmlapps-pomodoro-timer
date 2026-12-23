@@ -2,7 +2,7 @@
 
 ## 1. Product identity
 
-- **Current version:** 1.0.6
+- **Current version:** 1.1.0
 - **Working name:** Pomodoro Timer / ポモドーロタイマー
 - **One-sentence purpose:** Keep the current focus session visible and controllable in a small Picture-in-Picture window while the user works elsewhere.
 - **Primary users:** People who work in browser tabs, editors, spreadsheets, and desktop apps and want a lightweight focus timer without an account.
@@ -27,9 +27,11 @@ A normal browser timer disappears behind the work it is timing. This app keeps t
 - Default cycle: focus 25 min, short break 5 min, long break 15 min, long break after 4 focus rounds.
 - Customizable focus, short-break, and long-break durations, plus up to three locally stored duration sets.
 - Start, pause, resume, add five minutes, complete/advance, and reset controls.
-- Optional one-line task shown in the main UI and in both PiP modes.
+- Optional one-line task in the main UI. By default it is also shown in interactive Document PiP, display-only video PiP and notifications where applicable.
 - Distraction counter with undo.
 - Flow mode (enabled by default): after focus reaches zero, count overtime upward until the user finishes; a break is not started solely by reaching zero.
+- Optional proportional short breaks (off by default): when finishing rounds 1–3 after **positive** Flow overtime, multiply total active focus time by the short-break-to-focus ratio captured on the first Start. Round to the nearest whole minute (half-up), clamp between the currently configured short-break length and 60 minutes. Example: 25:5 and 50 active minutes yields 10. Pauses are excluded. +5 alone does not qualify; previously accrued Flow time still counts if the countdown is extended afterward. Without positive Flow overtime, use the fixed short break; round 4 always uses the configured long break.
+- Settings are drafts until saved. Changing the focus or break settings during an active focus session does not replace the start ratio. On reload, valid older active sessions without a ratio use their saved durations. Auto-start uses the assigned break duration; resetting that break restores the assigned duration, not a manual +5. A scaled break does not rewrite settings, duration sets or history.
 - Interactive Document Picture-in-Picture when available.
 - Canvas/video Picture-in-Picture fallback when supported; it is display-only. Closing either kind of PiP leaves the timer and history alone.
 - Desktop notifications and synthesized local chime are optional.
@@ -41,7 +43,7 @@ A normal browser timer disappears behind the work it is timing. This app keeps t
 ## 5. Data and privacy
 
 - Settings, history, saved duration sets and the active timer share the existing local storage key `bk-pomodoro-v1`. No migration is required for valid previous data. Storage is scoped to the browser and location. Clearing it may erase the only copy.
-- Task text is visible in PiP and can appear in system focus notifications. Exported JSON/CSV is a local file under the user's control.
+- Task privacy is opt-in and affects display only: omit the task from Document PiP, the video PiP surface and future system notifications. Saving the setting updates an open mini timer; when storage is unavailable the change applies only in memory. Notifications already delivered cannot be recalled. Main-tab task text, history, reuse and local exports remain unchanged. This is not a screen-sharing or OS-level privacy filter. Exported JSON/CSV is a local file under the user's control.
 - The app performs no runtime network request. HTML served over GitHub Pages requires the initial download, while standalone files can run offline.
 - No login, analytics, telemetry, advertising SDK, or server-side storage is included.
 
@@ -84,7 +86,8 @@ Current stable desktop/mobile Chromium, Firefox, and Safari for the normal timer
 - Running timer survives reload with correct remaining time or overtime state.
 - Main actions, the header title and the mini-timer control stay usable at 320 px in both languages.
 - Document PiP controls can pause/resume, add five minutes, and finish/advance when the API is available.
-- Fallback video PiP shows mode, time, round, and intention.
+- Fallback video PiP shows mode, time and round. It shows the task only when task privacy is off. Flipping that setting must not reset the current timer.
+- With a 25:5 ratio, 50 active minutes after Flow overtime yields a 10-minute short break only when enabled. Test the lower and upper bounds, pauses, rounding, manual extension, reload and the fourth-round exception.
 - Currently displayed history can be exported as CSV; all app data can be exported as JSON. There is no JSON importer.
 - Export controls are collapsed by default and dismiss when clicked outside or when Escape is pressed.
 - Focus history is cleared only after confirmation; a failed storage write must not discard the in-memory history.
@@ -94,5 +97,5 @@ Current stable desktop/mobile Chromium, Firefox, and Safari for the normal timer
 
 - The compact bilingual header uses the existing app artwork, a consistently sized title, the desktop local-processing badge and language/help controls. No version or large hero heading in the header. The timer remains the first working surface.
 - Place the mini-timer action by the phase and round, not in a separate panel. The phone keeps the fixed timer controls, including short landscape viewports. The informational footer (version, MIT License, GitHub source) and local-processing badge are omitted in the mobile layouts.
-- Help covers the basic flow, PiP limits, local storage/exports, shortcuts and alerts. Close via Escape, × or the backdrop; an inside click does not close Help. Return focus to the opening button.
+- Help covers the basic flow, optional proportional short breaks, PiP limits, task privacy, local storage/exports, shortcuts and alerts. Close via Escape, × or the backdrop; an inside click does not close Help. Return focus to the opening button.
 - Finish Help with a collapsed App information section, available on desktop and mobile. Show the release version, the MIT license and the actual UTC build time from the embedded manifest, not the time the app was opened.
