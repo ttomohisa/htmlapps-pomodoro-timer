@@ -89,7 +89,7 @@ test('changing settings never resets a session paused soon after starting', () =
   const a=makeApp();a.click('mainToggleButton');a.advance(1000);a.click('mainToggleButton');a.click('settingsButton');a.el('focusMinutesInput').value=30;a.click('settingsSave');assert.equal(a.api.state.timer.plannedMs,25*minute);assert.equal(a.api.currentElapsed(),1000);
 });
 test('video PiP phase label keeps left alignment across repeated frames', () => {
-  const a=makeApp();a.api.drawVideoPip();a.api.drawVideoPip();const labels=a.canvasCalls.filter(x=>x.text==='FOCUS');assert.equal(labels.length,2);assert.ok(labels.every(x=>x.align==='left'));
+  const a=makeApp();a.api.drawVideoPip();a.api.drawVideoPip();const labels=a.canvasCalls.filter(x=>x.text==='Focus');assert.equal(labels.length,2);assert.ok(labels.every(x=>x.align==='left'));
 });
 test('finish at the exact start instant cannot create a zero-duration session', () => {
   const a=makeApp();a.click('mainToggleButton');a.click('finishButton');assert.equal(a.api.state.history.length,0);assert.equal(a.api.state.timer.mode,'focus');

@@ -2,7 +2,7 @@
 
 ## 1. Product identity
 
-- **Current version:** 1.0.5
+- **Current version:** 1.0.6
 - **Working name:** Pomodoro Timer / ポモドーロタイマー
 - **One-sentence purpose:** Keep the current focus session visible and controllable in a small Picture-in-Picture window while the user works elsewhere.
 - **Primary users:** People who work in browser tabs, editors, spreadsheets, and desktop apps and want a lightweight focus timer without an account.
@@ -15,11 +15,11 @@ A normal browser timer disappears behind the work it is timing. This app keeps t
 ## 3. Core user flow
 
 1. Open the app locally or on GitHub Pages / Browser Kitty.
-2. Enter one thing to finish during the current focus session.
-3. Start a 25-minute focus session.
+2. Start the focus timer. The default duration is 25 minutes.
+3. Optionally note a task to keep in view while working.
 4. Optionally open PiP and continue working in another tab or application.
 5. Record a distraction with one tap if focus breaks.
-6. Finish the task, continue into Flow overtime, or let the timer advance to a break.
+6. Finish to move to a break. With Flow on (the default), the timer counts up at zero until the user finishes. With Flow off, it advances at the deadline. Neither the next break nor the next focus phase starts automatically unless enabled in Settings.
 7. Review today's focus time, completed sessions, distractions, and recent local history.
 
 ## 4. Functional requirements
@@ -27,20 +27,21 @@ A normal browser timer disappears behind the work it is timing. This app keeps t
 - Default cycle: focus 25 min, short break 5 min, long break 15 min, long break after 4 focus rounds.
 - Customizable focus, short-break, and long-break durations, plus up to three locally stored duration sets.
 - Start, pause, resume, add five minutes, complete/advance, and reset controls.
-- One-line intention shown in the main UI and interactive PiP.
+- Optional one-line task shown in the main UI and in both PiP modes.
 - Distraction counter with undo.
 - Flow mode (enabled by default): after focus reaches zero, count overtime upward until the user finishes; a break is not started solely by reaching zero.
 - Interactive Document Picture-in-Picture when available.
-- Canvas/video Picture-in-Picture fallback when Document PiP is unavailable.
+- Canvas/video Picture-in-Picture fallback when supported; it is display-only. Closing either kind of PiP leaves the timer and history alone.
 - Desktop notifications and synthesized local chime are optional.
-- Local history (up to 300 focus sessions), a Today summary, date/search filters and intention reuse, stored in `localStorage`.
+- Local history (up to 300 focus sessions), a Today summary, Today/All and task-text filters, and intention reuse before the next focus session starts, stored in `localStorage`.
 - CSV export of the currently filtered focus history and JSON export of settings, active timer state, and all history. No JSON import or in-app restore.
 - Japanese/English UI without reload.
 - Keyboard shortcuts when focus is not inside a form control.
 
 ## 5. Data and privacy
 
-- All settings, history, and the current intention remain in browser storage.
+- Settings, history, saved duration sets and the active timer share the existing local storage key `bk-pomodoro-v1`. No migration is required for valid previous data. Storage is scoped to the browser and location. Clearing it may erase the only copy.
+- Task text is visible in PiP and can appear in system focus notifications. Exported JSON/CSV is a local file under the user's control.
 - The app performs no runtime network request. HTML served over GitHub Pages requires the initial download, while standalone files can run offline.
 - No login, analytics, telemetry, advertising SDK, or server-side storage is included.
 
@@ -81,22 +82,17 @@ Current stable desktop/mobile Chromium, Firefox, and Safari for the normal timer
 - CSP includes `connect-src 'none'`.
 - Timer works without PiP.
 - Running timer survives reload with correct remaining time or overtime state.
-- Main actions stay usable at 360 px width.
+- Main actions, the header title and the mini-timer control stay usable at 320 px in both languages.
 - Document PiP controls can pause/resume, add five minutes, and finish/advance when the API is available.
 - Fallback video PiP shows mode, time, round, and intention.
 - Currently displayed history can be exported as CSV; all app data can be exported as JSON. There is no JSON importer.
 - Export controls are collapsed by default and dismiss when clicked outside or when Escape is pressed.
 - Focus history is cleared only after confirmation; a failed storage write must not discard the in-memory history.
-- A version bump merged into `main` validates and publishes a new Git tag and GitHub Release with the normal and self-extracting HTML files, unless already published.
+- A stable version increase merged into `main` validates and publishes a tag on the merge/push commit and a GitHub Release with the regular and self-extracting HTML downloads. Existing tags are not retargeted and published downloads are not overwritten. Pages is deployed separately.
 
-## In-app help
+## Shared shell and in-app help
 
-The upper-right help action opens bilingual instructions covering timer flow, PiP capability differences, Flow mode, local privacy, keyboard shortcuts, notifications, and browser limitations.
-
-## Informational footer and Help metadata
-
-- Hide only the informational footer at the existing 620px phone breakpoint; preserve functional bottom controls and existing badge visibility.
-- The equivalent English local-processing badge reads `Fully local processing`.
-- Existing lower build metadata is the final quiet Help content, with populated values and phone visibility preserved.
-
-- Help alone uses a flex column and shrinkable body so the existing clipped dialog keeps its final content and moved build metadata reachable; other dialogs are unchanged.
+- The compact bilingual header uses the existing app artwork, a consistently sized title, the desktop local-processing badge and language/help controls. No version or large hero heading in the header. The timer remains the first working surface.
+- Place the mini-timer action by the phase and round, not in a separate panel. The phone keeps the fixed timer controls, including short landscape viewports. The informational footer (version, MIT License, GitHub source) and local-processing badge are omitted in the mobile layouts.
+- Help covers the basic flow, PiP limits, local storage/exports, shortcuts and alerts. Close via Escape, × or the backdrop; an inside click does not close Help. Return focus to the opening button.
+- Finish Help with a collapsed App information section, available on desktop and mobile. Show the release version, the MIT license and the actual UTC build time from the embedded manifest, not the time the app was opened.

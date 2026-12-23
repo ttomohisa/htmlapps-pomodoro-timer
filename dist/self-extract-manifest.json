@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "sourceFile": "index.html",
-  "sourceBytes": 97085,
-  "sourceSha256": "668688e46fa841705539f2bcfb1f72ba8f704a66d1a6e244fb848c74dd285099",
-  "compressedBytes": 26898,
+  "sourceBytes": 104604,
+  "sourceSha256": "cc380774ef4281743f25898ca392942eacb545af2120be34ac6cb025dc6dc649",
+  "compressedBytes": 29380,
   "encoding": "gzip+base64",
-  "generatedAtUtc": "2026-11-21T19:11:27.8783530Z"
+  "generatedAtUtc": "2026-12-23T12:50:59.4676385Z"
 }

@@ -129,8 +129,7 @@ test('custom-duration session and Flow copy contains no hard-coded 25 in Japanes
   for(const locale of ['ja','en']){
     const a=makeApp({locale});open(a);draft(a);a.click('settingsSave');
     for(const id of ['intentionLabel','flowDesc','helpBody'])assert.doesNotMatch(a.el(id).textContent,/25/);
-    // The introduction names the editable default 25-minute preset, not the active session.
-    assert.match(a.el('introText').textContent,/25/);
+    assert.doesNotMatch(a.el('introText').textContent,/25/);
     a.click('mainToggleButton');a.advance(40*minute);a.tick();assert.equal(a.api.state.timer.flowOvertime,true);assert.doesNotMatch(a.el('toastMessage').textContent,/25/);
   }
 });
@@ -171,6 +170,6 @@ test('legacy idle extensions without a marker are preserved on settings Save', (
 test('settings markup keeps feedback and Undo inside the modal and constrains its scroll body', () => {
   const fs=require('node:fs'),path=require('node:path');let raw=fs.readFileSync(path.resolve(__dirname,'..',process.env.POMODORO_TEST_HTML||'src/index.template.html'),'utf8');
   const payload=raw.match(/<script id="payload" type="application\/octet-stream">([^<]+)<\/script>/);if(payload)raw=require('node:zlib').gunzipSync(Buffer.from(payload[1].trim(),'base64')).toString('utf8');
-  const modal=raw.match(/<dialog id="settingsDialog">([\s\S]*?)<\/dialog>/)[1];assert.match(modal,/id="durationSetUndo"/);assert.match(modal,/id="durationSetStatus"[^>]*role="status"/);
+  const modal=raw.match(/<dialog id="settingsDialog"[^>]*>([\s\S]*?)<\/dialog>/)[1];assert.match(modal,/id="durationSetUndo"/);assert.match(modal,/id="durationSetStatus"[^>]*role="status"/);
   assert.match(raw,/#settingsDialog\[open\]\{[^}]*display:flex[^}]*flex-direction:column/);assert.match(raw,/#settingsDialog \.dialog-body\{[^}]*min-height:0[^}]*flex:1 1 auto/);
 });

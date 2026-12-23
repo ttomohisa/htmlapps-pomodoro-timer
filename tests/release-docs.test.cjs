@@ -25,7 +25,7 @@ test('README guides match current export capabilities, supported build prerequis
 test('spec, app help, license and changelog agree with the published feature set',()=>{
  const spec=read('APP_SPEC.md'),html=appHtml();
  const changelog=read('CHANGELOG.md');
- assert.match(spec,/Current version:\*\* 1\.0\.5/);
+ assert.ok(spec.includes('**Current version:** '+JSON.parse(read('app.config.json')).version));
  assert.match(spec,/No JSON import or in-app restore/);
  assert.match(spec,/failed storage write must not discard the in-memory history/);
  assert.match(changelog,/history intact if clearing it cannot be persisted/);
@@ -47,6 +47,8 @@ test('generated build and configured version match, and release automation valid
  const workflow=read('.github/workflows/release.yml');
  assert.match(workflow,/push:\s*\n\s*branches:\s*\n\s*- main/);
  assert.match(workflow,/needs: validate/);
- assert.match(workflow,/--generate-notes/);
+ assert.match(workflow,/github\.sha/);
+ assert.match(workflow,/release\.cjs/);
+ assert.doesNotMatch(workflow,/pull_request:|workflow_dispatch:/);
  assert.match(workflow,/release-html\/pomodoro-timer-self-extract\.html/);
 });
