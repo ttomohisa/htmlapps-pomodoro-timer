@@ -30,10 +30,10 @@ $required = @(
   'id="timerTime"',
   'documentPictureInPicture',
   'requestPictureInPicture',
-  'FLOW',
+  'id="flowToggle"',
   'connect-src ''none''',
   'LocalStorage',
-  'Picture in Picture'
+  'id="pipButton"'
 )
 foreach ($item in $required) { if (-not $html.Contains($item)) { throw "Required app content missing: $item" } }
 

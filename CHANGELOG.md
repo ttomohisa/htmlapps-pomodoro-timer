@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-23
+
+- Add an opt-in setting to hide the task name in both kinds of mini timer and in new system notifications. The main tab, saved history and exports are unchanged.
+- Add optional short breaks proportional to time actually focused after Flow overtime. The usual fixed short break remains the default, and every fourth round keeps the configured long break.
+- Keep Start and the mini-timer action together. Replace the duplicate introduction and separate PiP panel with one purpose line, a clearly optional task and localized phase names.
+- Match the Browser Kitty header, help and desktop footer. Keep the mobile control dock; put version, MIT license and real UTC build time in the final Help disclosure on both screen sizes.
+- Fix edge cases when pausing immediately or opening and closing PiP, and validate saved timer data without changing the local storage key or export formats.
+- Guard release tags against being moved and published HTML against replacement. Clarify the two release downloads, offline checks, and what the history exports contain.
+
 ## 1.0.5
 
 - Simplify the timer layout: remove the redundant hero title, reduce nested card borders, align right-side sections and history rows, and keep an 8px margin/padding/gap scale.

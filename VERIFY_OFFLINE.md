@@ -1,12 +1,22 @@
-# Offline verification
+# Check the offline builds
 
-1. Run `build-standalone.bat` on Windows.
-2. Disconnect the network.
-3. Open `dist/index.html` directly.
-4. Start, pause, resume, add five minutes, finish a session, reload, and confirm state restoration.
-5. Confirm Japanese/English switching, filtered CSV export, and export of all app data as JSON. JSON import is not supported.
-6. Check the export menu opens, closes on an outside click or Escape, and stays inside a narrow phone viewport.
-7. PiP and notification availability depend on browser/OS security requirements; lack of PiP must not affect the normal timer.
-8. Check that the initial HTML load is the only necessary network request on a hosted page, and that local standalone operation needs none.
+Use a separate browser profile so the checks don't change your own timer or history. Never clear a user's existing site data as part of a test.
 
-The generated CSP includes `connect-src 'none'` and the verifier rejects external runtime asset URLs.
+1. Build with `./build-standalone.ps1` in PowerShell (or `build-standalone.bat` on Windows). Disconnect the network. Open **both** `dist/index.html` and `dist/index.self-extract.html` directly from disk and run the following checks on each. The regular HTML is the fallback if the browser cannot unpack the smaller copy.
+2. Start a session with the task field empty. Pause, resume and press **+5**. Add a task and a distraction, then undo the distraction. Reload the same file: check the task, phase and time. Paused time should stay paused; elapsed wall-clock time should be reflected for a running timer.
+3. Pause, choose Reset, then cancel. The session must survive. Finish a started focus session: Today and history should each count it once. By default a break waits for Start. In a separate short test, set focus to one minute and leave Flow on: reaching zero should count up, not start a break.
+4. In Settings, apply a saved duration set, then cancel. The timer settings should not change. Saving/removing a *set* is a separate, immediate operation. Check that a previously extended or started phase keeps its duration when you save new settings.
+5. Check Today/All and task search. Export the visible rows as CSV and all data as JSON; confirm the filter affects only CSV. There is no JSON import. Open the export menu again; dismiss with Escape or by clicking outside. Cancel the clear-history confirmation and verify that records remain.
+6. Switch between Japanese and English. At desktop width and at 320 px, check the full header title, Start, the mini timer action, the optional task field, and the phone's bottom controls. Help opens and closes with ×, Escape and backdrop click. Open its final App information section: version, MIT License and the embedded build time (UTC) must remain reachable.
+7. If PiP is available, try opening and closing it twice; closing it must not stop the timer. Document PiP has controls. In video PiP the display is read-only and controls stay in the main tab. A blocked/unsupported PiP or a denied notification permission must not prevent starting a normal timer. Native PiP and notifications can be restricted on local files; check them separately in a supported browser over HTTPS.
+8. Use the browser network panel to verify that no HTTP requests are needed while using either downloaded file. Loading a hosted page requires its initial HTML request. Opening the GitHub source link is a separate navigation; reading the full MIT license in Help must work offline. The generated CSP includes `connect-src 'none'`; external runtime assets are rejected by the verifier.
+
+## Check the two opt-in settings
+
+- Start with a new browser profile or a valid v1.0.5 session in the same storage location. Both new options should be off. Toggling either in Settings and cancelling must leave the saved state alone.
+- Enter a harmless sample task and test both Document PiP and video PiP where available. Save task privacy while the mini timer is open: the task should disappear without stopping the timer. Check both languages, then reload. Once privacy is off again, the mini timer should show the task. When notifications are available, test a newly generated focus notification; do not expect an already delivered one to change.
+- Complete a focus session with privacy on. The task must remain in the main history, the filtered CSV and the full JSON. Screen sharing of the main tab is not masked. Set notification permissions back to your preference after testing.
+- Leave the default 25-minute focus and 5-minute short break. With proportional breaks off, finishing after a total of 50 minutes of active focus still gives a 5-minute short break. With the option on and Flow overtime actually accrued, the same 50 minutes gives 10 minutes. Add a pause during the focus session: paused time must not increase the break. Finishing without overtime keeps the normal short break. The fourth round must still lead to the configured long break.
+- For a faster manual check, set focus and short break to one minute each, begin a focus phase, let it run for two active minutes, then finish: the short break should be two minutes. Pause/reload during overtime and repeat. Reset the assigned break after a manual +5; it should return to the assigned duration, not the configured base or the extra five minutes.
+
+For repository-wide validation (including Node.js 24 tests), run `./scripts/check-repository.ps1`. This checklist covers manual browser behavior; a passing build alone does not establish that an OS-level floating window or notification appeared.

@@ -1,0 +1,48 @@
+{
+  "lang": "en",
+  "settings": {
+    "focus": 30,
+    "short": 6,
+    "long": 15,
+    "flow": true,
+    "sound": true,
+    "notify": false,
+    "autoBreak": false,
+    "autoFocus": false
+  },
+  "timer": {
+    "mode": "focus",
+    "round": 2,
+    "running": false,
+    "plannedMs": 1800000,
+    "remainingMs": 0,
+    "endAt": null,
+    "startedAt": 1776254520000,
+    "durationAdjusted": false,
+    "flowOvertime": true,
+    "flowElapsedMs": 300000,
+    "flowStartAt": null,
+    "distractions": 0,
+    "intention": "Synthetic review"
+  },
+  "history": [
+    {
+      "id": "1776254520000-zzcvi7",
+      "startedAt": 1776254400000,
+      "endedAt": 1776254520000,
+      "durationMs": 120000,
+      "plannedMs": 1800000,
+      "overtimeMs": 0,
+      "round": 1,
+      "intention": "Old workbook",
+      "distractions": 1
+    }
+  ],
+  "presets": [
+    {
+      "focus": 30,
+      "short": 6,
+      "long": 15
+    }
+  ]
+}

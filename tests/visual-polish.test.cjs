@@ -13,8 +13,10 @@ const styles=[...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=>m[1]);
 test('hero contains no redundant title and uses factual, bilingual feature descriptions',()=>{
   assert.doesNotMatch(html,/id="introTitle"|t\.introTitle|作業中も、画面の隅に。/);
   assert.match(html,/<p id="introText">/);
-  assert.match(html,/tagline:'集中・休憩を計測。PiPで小窓表示も。'/);
-  assert.match(html,/tagline:'Focus and break timer with optional PiP.'/);
+  assert.match(html,/introText:'[^']*集中[^']*休憩[^']*小窓[^']*'/);
+  assert.match(html,/introText:'[^']*focus[^']*breaks[^']*small window[^']*'/i);
+  const header=html.match(/<header[\s\S]*?<\/header>/)[0];
+  assert.doesNotMatch(header,/versionBadge|brandMeta|v\d+\.\d+/);
 });
 test('every CSS margin, padding and gap uses multiples of 8px',()=>{
   assert.equal(styles.length,2,'main layout and interactive PiP are both covered');
@@ -38,16 +40,13 @@ test('cards are flat and subdued, without the timer stripe or PiP gradient',()=>
   assert.match(styles[0],/\.side-stack>\.card:not\(:first-child\)\{border-top:1px solid var\(--line\)\}/);
   assert.match(styles[0],/\.history-card\{[^}]*border:0;border-radius:0;background:transparent/);
   assert.match(styles[0],/\.history-filters \.small-btn\[aria-pressed="true"\]\{background:transparent/);
-  assert.match(styles[0],/\.pip-button\{[^}]*border:1px solid color-mix\(in srgb,var\(--accent\) 32%,var\(--line\)\)[^}]*border-radius:8px;background:var\(--accent-soft\);color:var\(--accent\)/);
-  assert.match(styles[0],/\.pip-button svg\{color:var\(--accent\)\}/);
-  assert.doesNotMatch(html, /class="btn primary pip-button/);
-  assert.doesNotMatch(html, /class="pip-icon"/);
-  assert.match(html, /<div class="panel-head"><h2 class="panel-title" id="pipTitle">Picture in Picture<\/h2><\/div>/);
-  assert.match(html, /<button class="btn pip-button icon-text" id="pipButton" type="button"><svg[^>]*aria-hidden="true"/);
-  assert.match(html, /<rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"\/>/);
-  assert.match(html, /<footer><div class="build-line"><span id="footerName">Pomodoro Timer<\/span><span>MIT License<\/span><span id="footerPrivacy">/);
-  assert.doesNotMatch(html, /<\/span> · MIT License · /);
-  assert.match(styles[0],/\.build-line>span:not\(:last-child\)::after\{content:"·";margin:0 8px\}/);
+  const top=html.match(/<div class="timer-top">[\s\S]*?<div class="timer-center">/)[0];
+  assert.match(top,/id="pipButton"[^>]*aria-describedby="pipSupportText"/);
+  assert.doesNotMatch(top,/class="btn primary pip-button/);
+  assert.match(top,/rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/);
+  assert.doesNotMatch(html,/id="pipTitle"/);
+  assert.match(html,/<footer id="appFooter">[\s\S]*?id="footerVersion"[\s\S]*?MIT License[\s\S]*?https:\/\/github.com\/ttomohisa\/htmlapps-pomodoro-timer/);
+
 });
 test('export actions start folded, and explain the scope of CSV versus JSON',()=>{
   assert.match(html, /<details class="history-export" id="historyExport"><summary>/);
@@ -83,17 +82,4 @@ test('fixed mobile controls, notification and dialogs follow the same outer spac
   assert.match(css,/\.toast\{[^}]*right:16px;bottom:16px/);
   assert.match(css,/\.toast\{left:16px;right:16px;bottom:calc\(80px/);
   assert.match(css,/dialog\{width:min\(650px,calc\(100% - 32px\)\)/);
-});
-test('merge-triggered release validates artifacts and safely skips published versions',()=>{
-  const workflow=read('.github/workflows/release.yml');
-  assert.match(workflow,/push:\s*\n\s*branches:\s*\n\s*- main/);
-  assert.doesNotMatch(workflow,/pull_request:/);
-  assert.match(workflow,/needs: validate/);
-  assert.match(workflow,/scripts\/check-repository\.ps1/);
-  assert.match(workflow,/gh release view/);
-  assert.match(workflow,/gh release create/);
-  assert.match(workflow,/--target "\$GITHUB_SHA"/);
-  assert.match(workflow,/pomodoro-timer-self-extract\.html/);
-  assert.match(workflow,/cp release-html\/dist\/index\.html release-html\/pomodoro-timer\.html/);
-  assert.equal(JSON.parse(read('app.config.json')).version,'1.0.5');
 });

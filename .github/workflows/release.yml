@@ -4,6 +4,8 @@ name: Release Pomodoro Timer
   push:
     branches:
       - main
+    paths:
+      - app.config.json
 
 permissions:
   contents: read
@@ -16,14 +18,45 @@ jobs:
   validate:
     runs-on: windows-latest
     timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      readable: ${{ steps.hash.outputs.readable }}
+      self_extract: ${{ steps.hash.outputs.self_extract }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - name: Check out the exact main push
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check version increase and existing release
+        id: version
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const tag = await require('./.github/scripts/release.cjs').prepare({github, context});
+            core.setOutput('tag', tag);
+            if (!tag) core.notice('No new version to publish.');
+      - name: Set up Node.js
+        if: steps.version.outputs.tag != ''
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
       - name: Build and test every standalone variant
+        if: steps.version.outputs.tag != ''
         shell: pwsh
         run: ./scripts/check-repository.ps1
+      - name: Record the verified download digests
+        if: steps.version.outputs.tag != ''
+        id: hash
+        shell: pwsh
+        run: |
+          foreach ($file in @{ readable = 'dist/index.html'; self_extract = 'dist/index.self-extract.html' }.GetEnumerator()) {
+            $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $file.Value).Hash.ToLowerInvariant()
+            "$($file.Key)=$digest" >> $env:GITHUB_OUTPUT
+          }
       - name: Upload release assets
-        uses: actions/upload-artifact@v7
+        if: steps.version.outputs.tag != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pomodoro-release-html
           path: |
@@ -35,52 +68,36 @@ jobs:
 
   publish:
     needs: validate
+    if: needs.validate.outputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - name: Check out the validated revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
       - name: Download validated standalone assets
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: pomodoro-release-html
           path: release-html
-      - name: Tag and publish an untagged version
+      - name: Stage the existing two distribution filenames
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version="$(node -p "require('./app.config.json').version")"
-          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::app.config.json must contain a stable Semantic Versioning version."
-            exit 1
-          fi
-          tag="v$version"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $tag already exists; no new tag or release is needed."
-            exit 0
-          fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --silent >/dev/null 2>&1; then
-            echo "::error::Tag $tag exists but its GitHub Release is missing. Review the existing tag manually."
-            exit 1
-          fi
-          test -s release-html/dist/index.html
-          test -s release-html/dist/index.self-extract.html
-          cp release-html/dist/index.html release-html/pomodoro-timer.html
+          cmp release-html/dist/index.html release-html/pomodoro-timer.html
           cp release-html/dist/index.self-extract.html release-html/pomodoro-timer-self-extract.html
-          gh release create "$tag" \
-            release-html/pomodoro-timer.html \
-            release-html/pomodoro-timer-self-extract.html \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "Pomodoro Timer $tag" \
-            --generate-notes
+      - name: Publish once and verify the exact tag and both HTML assets
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          READABLE_SHA: ${{ needs.validate.outputs.readable }}
+          SELF_EXTRACT_SHA: ${{ needs.validate.outputs.self_extract }}
+        with:
+          script: |
+            await require('./.github/scripts/release.cjs').publish({
+              github, context, validatedDigests:[process.env.READABLE_SHA, process.env.SELF_EXTRACT_SHA]
+            });
