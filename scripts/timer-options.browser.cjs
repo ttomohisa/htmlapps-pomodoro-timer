@@ -3,7 +3,7 @@
 'use strict';
 const assert=require('node:assert/strict'), fs=require('node:fs/promises');
 const {chromium}=require('playwright');
-const {T,KEY,evidence,fixture,readState,scenario,advance,download}=require('./timer-workflows.browser.cjs');
+const {T,KEY,LEGACY,evidence,fixture,readState,scenario,advance,download}=require('./timer-workflows.browser.cjs');
 const MIN=60000, PRIVATE='Window check 641', EDITED='Renamed item 823';
 async function settings(p,values,save=true){
   await p.locator('#settingsButton').click();
@@ -187,7 +187,7 @@ async function main(){
       const seed=structuredClone(fixture);seed.timer.round=round;
       await scenario(browser,normal,1360,'en',name,p=>boundary(p,opts),seed);
     }
-    await scenario(browser,normal,1360,'en','legacy-v105-flow',legacyRestore,legacy);
+    await scenario(browser,normal,1360,'en','legacy-v105-flow',legacyRestore,legacy,null,LEGACY);
     await scenario(browser,packed,320,'ja','unwritable-options',sessionOnly,fixture,privacyInit('document',false));
   }finally{await browser.close();}
 }

@@ -90,6 +90,7 @@
     .license-details>summary{min-height:44px;padding:16px 0 8px;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600}.license-text{margin:0 0 16px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:12px;line-height:1.65}
     @media(max-width:620px){.brand{flex:1}.header-inner{gap:8px;padding:8px 16px}.header-actions{gap:0}.page-intro p{font-size:12px}.intention-input,.field input,.history-search input{font-size:16px}.pip-button{padding:8px}.timer-foot{margin-top:8px}.side-stack{margin-top:8px}.timer-actions .btn{min-width:0}}
 #helpDialog[open]{display:flex;flex-direction:column}#helpDialog .dialog-header{flex:none}#helpDialog .dialog-body{min-height:0;flex:1 1 auto}
+    .tab-notice{margin:0 0 16px;padding-left:8px;border-left:2px solid var(--accent);font-size:13px;color:var(--text)}
   </style>
 </head>
 <body>
@@ -112,6 +113,7 @@
       <div class="local-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg><span id="localBadge">完全ローカル処理</span></div>
     </section>
 
+    <p id="tabNotice" class="tab-notice" role="status" hidden></p>
     <div class="workspace">
       <section class="card timer-card" id="timerCard">
         <div class="timer-top"><div class="timer-context"><div class="phase-chip"><span class="phase-dot"></span><span id="phaseLabel">集中</span></div><div class="rounds" id="rounds" role="img" aria-label="Round 1 of 4"></div></div><div class="pip-control"><button class="btn pip-button icon-text" id="pipButton" type="button" aria-describedby="pipSupportText"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg><span id="pipButtonText">小窓で表示</span></button></div></div>
@@ -226,13 +228,15 @@ SOFTWARE.</pre>
   <script>
   (()=>{
     'use strict';
-    const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Pomodoro Timer","nameJa":"ポモドーロタイマー","slug":"pomodoro-timer","version":"1.1.0","description":"A local-first Pomodoro timer designed around an interactive Picture-in-Picture mini panel.","descriptionJa":"操作できるPicture-in-Pictureミニパネルを中心に設計した、ローカル完結のポモドーロタイマーです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pomodoro-timer"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}};
-    const BUILD_MANIFEST={"schemaVersion":1,"builder":"single-html-app-template-compatible/1.0","generatedAtUtc":"2026-12-23T13:10:28.6145987Z","app":{"name":"Pomodoro Timer","slug":"pomodoro-timer","version":"1.1.0"},"dependencies":[]};
+    const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Pomodoro Timer","nameJa":"ポモドーロタイマー","slug":"pomodoro-timer","version":"1.1.1","description":"A local-first Pomodoro timer designed around an interactive Picture-in-Picture mini panel.","descriptionJa":"操作できるPicture-in-Pictureミニパネルを中心に設計した、ローカル完結のポモドーロタイマーです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pomodoro-timer"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}};
+    const BUILD_MANIFEST={"schemaVersion":1,"builder":"single-html-app-template-compatible/1.0","generatedAtUtc":"2026-12-24T06:11:32.5736255Z","app":{"name":"Pomodoro Timer","slug":"pomodoro-timer","version":"1.1.1"},"dependencies":[]};
     const EMBEDDED_ASSETS_B64="eyJzY2hlbWFWZXJzaW9uIjoxLCJkZXBlbmRlbmNpZXMiOnt9fQ==";
     void EMBEDDED_ASSETS_B64;
 
     const $=(id)=>document.getElementById(id);
-    const STORAGE_KEY='bk-pomodoro-v1';
+    // Pre-1.1.1 builds can still write their old snapshot when they close. Never
+    // publish new data there, and never consult it once the new record exists.
+    const STORAGE_KEY='bk-pomodoro-v2', LEGACY_KEY='bk-pomodoro-v1';
     const MAX_HISTORY=300;
     const ROUND_COUNT=4;
     const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -241,6 +245,7 @@ SOFTWARE.</pre>
 
     const TEXT={
       ja:{
+        otherTab:'このタブは表示のみです。操作中のタブを閉じると、こちらに切り替わります。',unsavedTab:'最近の変更は保存されていません。必要な履歴はこのタブで書き出してください。',sessionTab:'このタブの変更は保存されません。必要な履歴は閉じる前に書き出してください。',
         brand:'ポモドーロタイマー',introText:'集中と休憩を計測。小窓でも確認できます。',local:'完全ローカル処理',languageSwitch:'英語に切り替え',
         focus:'集中',short:'短い休憩',long:'長い休憩',ready:'準備できたらスタート',running:'集中中',paused:'一時停止中',breakRunning:'休憩中',flowing:'Flowで集中を継続中',start:'スタート',pause:'一時停止',resume:'再開',finish:'完了して次へ',skipBreak:'休憩を終了',reset:'リセット',intention:'やること（任意）',placeholder:'例：更新履歴を書く',distraction:'気が散った',
         today:'今日',minutes:'集中した分',sessions:'完了セッション',distractions:'脱線',pipOpen:'小窓で表示',pipClose:'小窓を閉じる',pipInteractive:'小窓からもタイマーを操作できます。',pipFallback:'小窓は表示のみです。操作はこの画面で。',pipUnsupported:'このブラウザは小窓表示に非対応です。',pipFailed:'小窓を開閉できませんでした。もう一度お試しください。',pipOpenedInteractive:'操作できるPiPを開きました。',pipOpenedFallback:'表示用PiPを開きました。操作は元の画面から行えます。',
@@ -249,9 +254,10 @@ SOFTWARE.</pre>
         settingsTitle:'タイマー設定',focusMinutes:'集中（分）',shortMinutes:'短い休憩（分）',longMinutes:'長い休憩（分）',auto:'自動で次へ',sessionOptions:'休憩と小窓',scaleFlowBreakTitle:'Flow後の休憩を延ばす',scaleFlowBreakDesc:'短い休憩を集中時間に合わせる',hideTaskTitle:'小窓・通知の作業名を隠す',hideTaskDesc:'メイン画面と履歴には残ります。',autoBreak:'休憩を自動開始',autoBreakDesc:'集中終了後に休憩を開始',autoFocus:'集中を自動開始',autoFocusDesc:'休憩終了後に次の集中を開始',settingsNote:'進行中のタイマーの長さは変わりません。',save:'保存',invalidMinutes:'時間は入力範囲内の整数にしてください。',
         durationSets:'時間セット',durationSetsNote:'集中・短い休憩・長い休憩の組み合わせを3件まで保存できます。セットの保存・削除はすぐに反映されます。適用は入力欄のみ変更します。設定を変更するには「保存」を押してください。',durationSetsEmpty:'保存した時間セットはありません。',durationSetSave:'入力中の時間をセットに保存',durationSetApply:'適用',durationSetRemove:'削除',durationSetUndo:'削除を元に戻す',durationSetValues:'集中 {focus}分 / 短い休憩 {short}分 / 長い休憩 {long}分',durationSetSaved:'時間セットを保存しました。',durationSetApplied:'入力欄に適用しました。設定を変更するには「保存」を押してください。',durationSetDuplicate:'同じ時間セットはすでに保存されています。',durationSetFull:'3件まで保存できます。先に既存のセットを削除してください。',durationSetRemoved:'時間セットを削除しました。',durationSetRestored:'時間セットの削除を元に戻しました。',durationSetFailed:'時間セットを保存できませんでした。変更前の一覧を保持しています。もう一度操作して再試行してください。',
         about:'アプリ情報',versionLabel:'バージョン',licenseLabel:'ライセンス',builtLabel:'生成日時',licenseFull:'ライセンス全文',helpTitle:'使い方と注意事項',close:'閉じる',complete:'完了',addFive:'5分追加',keyboard:'キーボード',timerControls:'タイマー操作',pipTaskEmpty:'ポモドーロタイマー',notificationFocus:'集中時間が終わりました',notificationBreak:'休憩が終わりました',notificationFlow:'予定時間を超えて集中を続けています',
-        help:`<h3>基本の使い方</h3><ol><li>「スタート」で集中時間を計り始めます。やることは空欄でもかまいません。</li><li>集中が途切れたときは「気が散った」を1回押すだけで記録できます。</li><li>「完了して次へ」で休憩に進みます。4回目の集中の後は長い休憩です。</li></ol><h3>小窓で表示（Picture-in-Picture）</h3><p>「小窓で表示」を押すと、対応ブラウザでは他のタブやアプリより前に小さなタイマーを表示できます。Document Picture-in-Picture対応環境では、一時停止・5分追加・完了をPiP内から操作できます。非対応の場合はVideo PiPへフォールバックし、表示のみ行います。</p><p>PiP APIはブラウザやOSによって利用可否が異なります。PiPが使えなくても通常のタイマー機能はそのまま利用できます。</p><h3>Flow延長</h3><p>初期設定では、集中時間が0になっても休憩に切り替えず、<code>+00:01</code> のように超過時間を計測します。集中の波をタイマーで切りたくないときに使います。</p><p>設定で「Flow後の休憩を延ばす」を選ぶと、実際に集中した時間に合わせて次の短い休憩を調整します。例：集中25分・休憩5分の設定で50分集中すると、休憩は10分です。開始時の比率で分単位に四捨五入し、設定中の短い休憩を下限、60分を上限にします。一時停止中の時間は含みません。4回目の長い休憩は変わりません。</p><h3>保存とプライバシー</h3><p>画面共有の前に、設定で「小窓・通知の作業名を隠す」を選んで保存できます。開いている小窓と今後の通知が対象です。元の画面、履歴、書き出したファイル、すでに届いた通知には適用されません。</p><p>設定・現在のタイマー・集中履歴はこのブラウザのLocalStorageに保存されます。サーバー送信、ログイン、分析、追跡はありません。ブラウザデータを削除すると履歴も消えます。JSONとして保存することはできますが、アプリ内に読み込む機能はありません。</p><h3>キーボードショートカット</h3><ul><li><code>Space</code>：開始 / 一時停止</li><li><code>P</code>：PiPを開く / 閉じる</li><li><code>D</code>：脱線を記録</li><li><code>N</code>：完了して次へ</li></ul><h3>通知について</h3><p>通知は許可したブラウザでのみ動作します。OSの集中モードやブラウザ設定により表示されない場合があります。サウンドは外部音源を使わずブラウザ内で生成します。</p>`
+        help:`<h3>基本の使い方</h3><ol><li>「スタート」で集中時間を計り始めます。やることは空欄でもかまいません。</li><li>集中が途切れたときは「気が散った」を1回押すだけで記録できます。</li><li>「完了して次へ」で休憩に進みます。4回目の集中の後は長い休憩です。</li></ol><h3>小窓で表示（Picture-in-Picture）</h3><p>「小窓で表示」を押すと、対応ブラウザでは他のタブやアプリより前に小さなタイマーを表示できます。Document Picture-in-Picture対応環境では、一時停止・5分追加・完了をPiP内から操作できます。非対応の場合はVideo PiPへフォールバックし、表示のみ行います。</p><p>PiP APIはブラウザやOSによって利用可否が異なります。PiPが使えなくても通常のタイマー機能はそのまま利用できます。</p><h3>Flow延長</h3><p>初期設定では、集中時間が0になっても休憩に切り替えず、<code>+00:01</code> のように超過時間を計測します。集中の波をタイマーで切りたくないときに使います。</p><p>設定で「Flow後の休憩を延ばす」を選ぶと、実際に集中した時間に合わせて次の短い休憩を調整します。例：集中25分・休憩5分の設定で50分集中すると、休憩は10分です。開始時の比率で分単位に四捨五入し、設定中の短い休憩を下限、60分を上限にします。一時停止中の時間は含みません。4回目の長い休憩は変わりません。</p><h3>複数のタブで開いたとき</h3><p>同じ保存場所では、最初のタブでタイマーを操作します。そのタブを閉じると、次のタブが引き継ぎます。旧版からは最初の1回だけ読み込みます。以降、旧版での変更は反映されません。</p><h3>保存とプライバシー</h3><p>画面共有の前に、設定で「小窓・通知の作業名を隠す」を選んで保存できます。開いている小窓と今後の通知が対象です。元の画面、履歴、書き出したファイル、すでに届いた通知には適用されません。</p><p>設定・現在のタイマー・集中履歴はこのブラウザのLocalStorageに保存されます。サーバー送信、ログイン、分析、追跡はありません。ブラウザデータを削除すると履歴も消えます。JSONとして保存することはできますが、アプリ内に読み込む機能はありません。</p><h3>キーボードショートカット</h3><ul><li><code>Space</code>：開始 / 一時停止</li><li><code>P</code>：PiPを開く / 閉じる</li><li><code>D</code>：脱線を記録</li><li><code>N</code>：完了して次へ</li></ul><h3>通知について</h3><p>通知は許可したブラウザでのみ動作します。OSの集中モードやブラウザ設定により表示されない場合があります。サウンドは外部音源を使わずブラウザ内で生成します。</p>`
       },
       en:{
+        otherTab:'Another tab controls the timer. Close it to use the controls here.',unsavedTab:'Recent changes haven’t been saved. Export any history you need from this tab.',sessionTab:'Changes in this tab won’t be saved. Export any history you need before closing it.',
         brand:'Pomodoro Timer',introText:'Time focus and breaks, here or in a small window.',local:'Fully local processing',languageSwitch:'Switch to Japanese',
         focus:'Focus',short:'Short break',long:'Long break',ready:'Ready when you are',running:'Focusing',paused:'Paused',breakRunning:'On a break',flowing:'Continuing in Flow',start:'Start',pause:'Pause',resume:'Resume',finish:'Finish & next',skipBreak:'End break',reset:'Reset',intention:'Task (optional)',placeholder:'e.g. Draft the release notes',distraction:'Distracted',
         today:'Today',minutes:'focus min',sessions:'sessions done',sessionsOne:'session done',distractions:'distractions',distractionsOne:'distraction',pipOpen:'Open mini timer',pipClose:'Close mini timer',pipInteractive:'You can control the timer from the small window.',pipFallback:'The small window is view-only. Use the controls here.',pipUnsupported:'This browser does not support the mini timer.',pipFailed:'Could not open or close the mini timer. Please try again.',pipOpenedInteractive:'Interactive PiP opened.',pipOpenedFallback:'Display-only PiP opened. Use the main window for controls.',
@@ -260,7 +266,7 @@ SOFTWARE.</pre>
         settingsTitle:'Timer settings',focusMinutes:'Focus (min)',shortMinutes:'Short break (min)',longMinutes:'Long break (min)',auto:'Auto advance',sessionOptions:'Breaks and mini timer',scaleFlowBreakTitle:'Extend short breaks after Flow',scaleFlowBreakDesc:'Extra focus time earns a longer short break.',hideTaskTitle:'Hide task in mini timer and notifications',hideTaskDesc:'Your task stays on the main timer and in history.',autoBreak:'Auto-start breaks',autoBreakDesc:'Start a break when focus ends',autoFocus:'Auto-start focus',autoFocusDesc:'Start focus when a break ends',settingsNote:'Changing the minutes won’t change a timer already in progress.',save:'Save',invalidMinutes:'Enter whole minutes within the allowed ranges.',
         durationSets:'Duration sets',durationSetsNote:'Save up to 3 focus / short break / long break combinations. Saving or removing a set takes effect immediately. Apply only fills the fields; press Save to change settings.',durationSetsEmpty:'No duration sets saved yet.',durationSetSave:'Save these durations as a set',durationSetApply:'Apply',durationSetRemove:'Remove',durationSetUndo:'Undo removal',durationSetValues:'Focus {focus} min / Short break {short} min / Long break {long} min',durationSetSaved:'Duration set saved.',durationSetApplied:'Fields updated. Press Save to change settings.',durationSetDuplicate:'This duration set is already saved.',durationSetFull:'You can save up to 3 sets. Remove an existing set first.',durationSetRemoved:'Duration set removed.',durationSetRestored:'Duration set restored.',durationSetFailed:'Could not save duration sets. The previous list is unchanged. Repeat the action to retry.',
         about:'App information',versionLabel:'Version',licenseLabel:'License',builtLabel:'Built at',licenseFull:'Full license text',helpTitle:'How to use & notes',close:'Close',complete:'Complete',addFive:'Add 5 min',keyboard:'Keyboard',timerControls:'Timer controls',pipTaskEmpty:'Pomodoro Timer',notificationFocus:'Focus time finished',notificationBreak:'Break finished',notificationFlow:'Flow overtime is still counting',
-        help:`<h3>Basic flow</h3><ol><li>Select Start to begin. The task field is optional.</li><li>If your attention wanders, tap “Distracted” once.</li><li>Select “Finish &amp; next” for a break. Every fourth focus round is followed by a long break.</li></ol><h3>Mini timer (Picture-in-Picture)</h3><p>Choose “Open mini timer” in a supported browser to keep a compact timer above other tabs and desktop apps. With Document Picture-in-Picture you can pause, add five minutes, and finish from inside the PiP window. Otherwise the app falls back to display-only Video PiP when available.</p><p>PiP capability varies by browser and operating system. The normal timer remains fully usable when PiP is unavailable.</p><h3>Flow overtime</h3><p>Flow is on by default. Reaching zero does not force a break. The timer starts counting upward as <code>+00:01</code> until you choose to finish, preserving a good concentration streak.</p><p>“Extend short breaks after Flow” adjusts the next short break to the time you actually focused. For example, with 25 minutes of focus and a 5-minute break, 50 minutes of focus gives a 10-minute break. The break uses the ratio at Start and is rounded to whole minutes, with the current short break as the minimum and 60 minutes as the maximum. Pauses do not count. The fourth-round long break is unchanged.</p><h3>Storage & privacy</h3><p>Before sharing your screen, you can save “Hide task in mini timer and notifications” in Settings. It applies to the open mini timer and future notifications, not the main screen, history, exported files, or existing notifications.</p><p>Settings, the active timer, and focus history are stored in LocalStorage in this browser. There is no server upload, account, analytics, or tracking. Clearing browser data removes the history. You can save the data as JSON, but this app cannot import the JSON file.</p><h3>Keyboard shortcuts</h3><ul><li><code>Space</code>: start / pause</li><li><code>P</code>: open / close PiP</li><li><code>D</code>: record a distraction</li><li><code>N</code>: finish and advance</li></ul><h3>Notifications</h3><p>Notifications require browser permission and may still be suppressed by OS focus modes. Sounds are synthesized locally; no external audio is loaded.</p>`
+        help:`<h3>Basic flow</h3><ol><li>Select Start to begin. The task field is optional.</li><li>If your attention wanders, tap “Distracted” once.</li><li>Select “Finish &amp; next” for a break. Every fourth focus round is followed by a long break.</li></ol><h3>Mini timer (Picture-in-Picture)</h3><p>Choose “Open mini timer” in a supported browser to keep a compact timer above other tabs and desktop apps. With Document Picture-in-Picture you can pause, add five minutes, and finish from inside the PiP window. Otherwise the app falls back to display-only Video PiP when available.</p><p>PiP capability varies by browser and operating system. The normal timer remains fully usable when PiP is unavailable.</p><h3>Flow overtime</h3><p>Flow is on by default. Reaching zero does not force a break. The timer starts counting upward as <code>+00:01</code> until you choose to finish, preserving a good concentration streak.</p><p>“Extend short breaks after Flow” adjusts the next short break to the time you actually focused. For example, with 25 minutes of focus and a 5-minute break, 50 minutes of focus gives a 10-minute break. The break uses the ratio at Start and is rounded to whole minutes, with the current short break as the minimum and 60 minutes as the maximum. Pauses do not count. The fourth-round long break is unchanged.</p><h3>Using more than one tab</h3><p>When tabs share storage, the first tab controls the timer. Close it to pass control to the next tab. The app reads your previous version’s data once; later edits in the old version stay there.</p><h3>Storage & privacy</h3><p>Before sharing your screen, you can save “Hide task in mini timer and notifications” in Settings. It applies to the open mini timer and future notifications, not the main screen, history, exported files, or existing notifications.</p><p>Settings, the active timer, and focus history are stored in LocalStorage in this browser. There is no server upload, account, analytics, or tracking. Clearing browser data removes the history. You can save the data as JSON, but this app cannot import the JSON file.</p><h3>Keyboard shortcuts</h3><ul><li><code>Space</code>: start / pause</li><li><code>P</code>: open / close PiP</li><li><code>D</code>: record a distraction</li><li><code>N</code>: finish and advance</li></ul><h3>Notifications</h3><p>Notifications require browser permission and may still be suppressed by OS focus modes. Sounds are synthesized locally; no external audio is loaded.</p>`
       }
     };
 
@@ -284,58 +290,65 @@ SOFTWARE.</pre>
       return valid;
     }
 
-    function loadState(){
+    function loadState(raw){
       const base=defaults();
-      try{
-        const raw=localStorage.getItem(STORAGE_KEY); if(!raw) return base;
-        const saved=JSON.parse(raw);
-        if(saved&&typeof saved==='object'){
-          const settings=saved.settings||{};
-          for(const [key,max] of [['focus',180],['short',60],['long',120]]){
-            if(Number.isInteger(settings[key])&&settings[key]>=1&&settings[key]<=max)base.settings[key]=settings[key];
-          }
-          for(const key of ['flow','sound','notify','autoBreak','autoFocus','hideTask','scaleFlowBreak'])if(typeof settings[key]==='boolean')base.settings[key]=settings[key];
-          const timer=saved.timer||{},t=base.timer;
-          if(['focus','short','long'].includes(timer.mode))t.mode=timer.mode;
-          const validMs=n=>Number.isSafeInteger(n)&&n>=0;
-          const stamp=n=>validMs(n)&&n>0&&Number.isFinite(new Date(n).getTime())?n:null;
-          t.round=Number.isInteger(timer.round)?clamp(timer.round,1,ROUND_COUNT):1;
-          t.plannedMs=validMs(timer.plannedMs)&&timer.plannedMs>=60000?timer.plannedMs:durationFor(t.mode,base.settings);
-          t.remainingMs=validMs(timer.remainingMs)?Math.min(t.plannedMs,timer.remainingMs):t.plannedMs;
-          t.durationAdjusted=timer.durationAdjusted===true||t.plannedMs!==durationFor(t.mode,base.settings);
-          t.intention=typeof timer.intention==='string'?timer.intention.slice(0,60):'';
-          t.distractions=validMs(timer.distractions)?timer.distractions:0;
-          t.startedAt=stamp(timer.startedAt);
-          if(t.mode==='focus'&&t.startedAt!==null)t.breakRatio=focusBreakRatio(timer.breakRatio,base.settings);
-          if(t.mode==='short'&&validMinutes(timer.assignedBreak,60)&&timer.assignedBreak*60000<=t.plannedMs){
-            t.assignedBreak=timer.assignedBreak;t.durationAdjusted=true;
-          }
-          t.running=timer.running===true&&t.startedAt!==null;
-          t.flowOvertime=timer.flowOvertime===true&&t.mode==='focus'&&t.startedAt!==null;
-          t.flowElapsedMs=validMs(timer.flowElapsedMs)?timer.flowElapsedMs:0;
-          if(t.flowOvertime)t.remainingMs=0;
-          if(t.running){
-            if(t.flowOvertime)t.flowStartAt=stamp(timer.flowStartAt)||now();
-            else t.endAt=stamp(timer.endAt)||now()+t.remainingMs;
-          }
-          base.history=normalizeHistory(saved.history);
-          base.presets=normalizePresets(saved.presets);
-          if(saved.lang==='ja'||saved.lang==='en') base.lang=saved.lang;
-        }
-      }catch(e){}
+      if(raw===null)return base;
+      const saved=JSON.parse(raw);
+      if(!saved||typeof saved!=='object'||Array.isArray(saved))throw new Error('Invalid timer snapshot');
+      const settings=saved.settings||{};
+      for(const [key,max] of [['focus',180],['short',60],['long',120]]){
+        if(Number.isInteger(settings[key])&&settings[key]>=1&&settings[key]<=max)base.settings[key]=settings[key];
+      }
+      for(const key of ['flow','sound','notify','autoBreak','autoFocus','hideTask','scaleFlowBreak'])if(typeof settings[key]==='boolean')base.settings[key]=settings[key];
+      const timer=saved.timer||{},t=base.timer;
+      if(['focus','short','long'].includes(timer.mode))t.mode=timer.mode;
+      const validMs=n=>Number.isSafeInteger(n)&&n>=0;
+      const stamp=n=>validMs(n)&&n>0&&Number.isFinite(new Date(n).getTime())?n:null;
+      t.round=Number.isInteger(timer.round)?clamp(timer.round,1,ROUND_COUNT):1;
+      t.plannedMs=validMs(timer.plannedMs)&&timer.plannedMs>=60000?timer.plannedMs:durationFor(t.mode,base.settings);
+      t.remainingMs=validMs(timer.remainingMs)?Math.min(t.plannedMs,timer.remainingMs):t.plannedMs;
+      t.durationAdjusted=timer.durationAdjusted===true||t.plannedMs!==durationFor(t.mode,base.settings);
+      t.intention=typeof timer.intention==='string'?timer.intention.slice(0,60):'';
+      t.distractions=validMs(timer.distractions)?timer.distractions:0;
+      t.startedAt=stamp(timer.startedAt);
+      if(t.mode==='focus'&&t.startedAt!==null)t.breakRatio=focusBreakRatio(timer.breakRatio,base.settings);
+      if(t.mode==='short'&&validMinutes(timer.assignedBreak,60)&&timer.assignedBreak*60000<=t.plannedMs){
+        t.assignedBreak=timer.assignedBreak;t.durationAdjusted=true;
+      }
+      t.running=timer.running===true&&t.startedAt!==null;
+      t.flowOvertime=timer.flowOvertime===true&&t.mode==='focus'&&t.startedAt!==null;
+      t.flowElapsedMs=validMs(timer.flowElapsedMs)?timer.flowElapsedMs:0;
+      if(t.flowOvertime)t.remainingMs=0;
+      if(t.running){
+        if(t.flowOvertime)t.flowStartAt=stamp(timer.flowStartAt)||now();
+        else t.endAt=stamp(timer.endAt)||now()+t.remainingMs;
+      }
+      base.history=normalizeHistory(saved.history);
+      base.presets=normalizePresets(saved.presets);
+      if(saved.lang==='ja'||saved.lang==='en') base.lang=saved.lang;
       return base;
     }
 
-    let state=loadState();
-    let lang=state.lang||(navigator.language&&navigator.language.toLowerCase().startsWith('ja')?'ja':'en');
-    let toastTimer=0,toastUndo=null,pipWin=null,pipKind='',pipPending=false,audioCtx=null,confirmResolver=null;
+    let state=defaults(), lang=preferredLanguage();
+    function preferredLanguage(){return state.lang||(navigator.language&&navigator.language.toLowerCase().startsWith('ja')?'ja':'en');}
+
+    // 'owner' alone may write. 'mirror' only reads. 'session' is an isolated
+    // in-memory timer if a safe lock or an initial storage read is unavailable.
+    let tabMode='checking', tabEpoch=0, releaseLock=null, pendingLock=null, resumeSession=false, writeFailed=false;
+    const canControl=()=>tabMode==='owner'||tabMode==='session';
+    let toastTimer=0,toastUndo=null,pipWin=null,pipKind='',pipPending=false,releaseVideo=null,audioCtx=null,confirmResolver=null;
     let historyScope='all',historyQuery='',renderedDay='';
     let removedPreset=null,durationSetMessage='',durationSetError=false;
     const T=()=>TEXT[lang];
 
     function saveState(){
       state.lang=lang;
-      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}catch(e){showToast(T().storageFailed);return false;}
+      try{writeSnapshot(state);return true;}catch(e){showToast(T().storageFailed);return false;}
+    }
+    function writeSnapshot(candidate){
+      if(tabMode!=='owner')throw new Error('No storage writer');
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(candidate));writeFailed=false;}
+      catch(e){writeFailed=true;throw e;}
     }
     function durationFor(mode,settings=state.settings){const m=mode==='focus'?settings.focus:mode==='short'?settings.short:settings.long;return clamp(Math.round(Number(m)||1),1,180)*60000;}
     function currentRemaining(){if(state.timer.flowOvertime)return 0;if(state.timer.running&&state.timer.endAt)return Math.max(0,state.timer.endAt-now());return Math.max(0,state.timer.remainingMs);}
@@ -367,7 +380,13 @@ SOFTWARE.</pre>
       const toggleText=t.running?T().pause:(t.startedAt!==null?T().resume:T().start);$('mainToggleText').textContent=toggleText;$('mobileToggleButton').textContent=toggleText;
       $('mainToggleIcon').innerHTML=t.running?'<svg viewBox="0 0 24 24" fill="none" width="17" height="17"><path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" fill="none" width="17" height="17"><path d="m9 7 8 5-8 5z" fill="currentColor"/></svg>';
       $('finishButton').textContent=t.mode==='focus'?T().finish:T().skipBreak;$('finishButton').disabled=!canFinishCurrent();$('mobileFinishButton').disabled=!canFinishCurrent();$('mobileFinishButton').setAttribute('aria-label',t.mode==='focus'?T().finish:T().skipBreak);updateHistoryReuse();refreshDay();$('distractionButton').disabled=!canRecordDistraction();$('distractionCount').textContent=t.distractions;
-      $('addFiveButton').disabled=t.mode!=='focus'&&t.mode!=='short'&&t.mode!=='long';
+      const readonly=!canControl();
+      for(const id of ['mainToggleButton','mobileToggleButton','addFiveButton','mobileAddButton','resetTimerButton','flowToggle','soundToggle','notifyToggle','settingsButton','clearHistoryButton'])$(id).disabled=readonly;
+      $('intentionInput').readOnly=readonly;
+      if(readonly){$('distractionButton').disabled=true;$('finishButton').disabled=true;$('mobileFinishButton').disabled=true;}
+      $('tabNotice').hidden=tabMode==='checking'||(tabMode==='owner'&&!writeFailed);
+      const notice=tabMode==='owner'?T().unsavedTab:tabMode==='session'?T().sessionTab:T().otherTab;
+      if(!$('tabNotice').hidden&&$('tabNotice').textContent!==notice)$('tabNotice').textContent=notice;
       document.title=`${t.running||t.flowOvertime?`[${t.flowOvertime?formatFlow(flow):formatMs(remain)}] `:''}${T().brand}`;
       updatePip();
     }
@@ -387,7 +406,6 @@ SOFTWARE.</pre>
       $('settingsTitle').textContent=t.settingsTitle;$('focusMinutesLabel').textContent=t.focusMinutes;$('shortMinutesLabel').textContent=t.shortMinutes;$('longMinutesLabel').textContent=t.longMinutes;$('autoTitle').textContent=t.auto;$('autoBreakTitle').textContent=t.autoBreak;$('autoBreakDesc').textContent=t.autoBreakDesc;$('autoFocusTitle').textContent=t.autoFocus;$('autoFocusDesc').textContent=t.autoFocusDesc;$('settingsNote').textContent=t.settingsNote;$('settingsCancel').textContent=t.cancel;$('settingsSave').textContent=t.save;$('settingsClose').setAttribute('aria-label',t.close);renderDurationSets();
       $('addFiveButton').textContent=lang==='ja'?'+5分':'+5 min';$('addFiveButton').setAttribute('aria-label',t.addFive);$('mobileDock').setAttribute('aria-label',t.timerControls);$('mobileAddButton').setAttribute('aria-label',t.addFive);
       $('confirmCancel').textContent=t.cancel;$('intentionInput').value=state.timer.intention||'';updateIntentionCount();renderPipSupport();renderToday();renderHistory();render();
-      saveState();
     }
 
     function countLabel(key,n){const t=T();return n===1&&t[key+'One']?t[key+'One']:t[key];}
@@ -395,8 +413,8 @@ SOFTWARE.</pre>
 
     function refreshDay(){if(renderedDay===todayKey())return;renderToday();renderHistory();}
     function filteredHistory(){const query=historyQuery.trim().toLocaleLowerCase();return state.history.filter(row=>(historyScope!=='today'||isoDay(row.endedAt||row.startedAt||0)===todayKey())&&(!query||String(row.intention||'').toLocaleLowerCase().includes(query)));}
-    function updateHistoryReuse(){for(const button of $('historyList').querySelectorAll('.history-reuse')){button.disabled=!untouchedFocus();button.title=button.disabled?T().reuseBlocked:T().reuseHint;}}
-    function reuseIntention(id){if(!untouchedFocus())return;const row=state.history.find(item=>item.id===id);if(!row||!row.intention)return;state.timer.intention=String(row.intention).slice(0,60);$('intentionInput').value=state.timer.intention;updateIntentionCount();const saved=saveState();render();$('intentionInput').focus();showToast(saved?T().reused:T().storageFailed);}
+    function updateHistoryReuse(){for(const button of $('historyList').querySelectorAll('.history-reuse')){button.disabled=!canControl()||!untouchedFocus();button.title=button.disabled?T().reuseBlocked:T().reuseHint;}}
+    function reuseIntention(id){if(!canControl()||!untouchedFocus())return;const row=state.history.find(item=>item.id===id);if(!row||!row.intention)return;state.timer.intention=String(row.intention).slice(0,60);$('intentionInput').value=state.timer.intention;updateIntentionCount();const saved=saveState();render();$('intentionInput').focus();showToast(saved?T().reused:T().storageFailed);}
     function renderHistory(){
       const list=$('historyList');list.textContent='';const rows=filteredHistory();$('historyEmpty').hidden=rows.length>0;$('historyEmpty').textContent=state.history.length?T().historyNoMatch:T().historyEmpty;
       $('historyAllButton').setAttribute('aria-pressed',historyScope==='all');$('historyTodayButton').setAttribute('aria-pressed',historyScope==='today');$('historyCount').textContent=countLabel('historyCount',rows.length).replace('{count}',rows.length);$('exportCsvButton').disabled=!rows.length;
@@ -428,16 +446,16 @@ SOFTWARE.</pre>
       if(t.mode==='focus'&&t.startedAt===null)t.breakRatio=focusBreakRatio(null,state.settings);
       if(t.flowOvertime){t.flowStartAt=now();t.running=true;}else{if(t.remainingMs<=0)t.remainingMs=durationFor(t.mode);t.endAt=now()+t.remainingMs;t.running=true;if(!t.startedAt)t.startedAt=now();}saveState();render();}
     function pauseTimer(){const t=state.timer;handleExpiry();if(t!==state.timer||!t.running)return;if(t.flowOvertime){t.flowElapsedMs=currentFlowElapsed();t.flowStartAt=null;}else{t.remainingMs=currentRemaining();t.endAt=null;}t.running=false;saveState();render();}
-    function toggleTimer(){unlockAudio();state.timer.running?pauseTimer():startTimer();}
+    function toggleTimer(){if(!canControl())return;unlockAudio();state.timer.running?pauseTimer():startTimer();}
 
-    function addFive(){const t=state.timer;handleExpiry();if(t!==state.timer)return;t.durationAdjusted=true;const add=5*60000;if(t.flowOvertime){const wasRunning=t.running;const overtime=currentFlowElapsed();t.flowOvertime=false;t.flowElapsedMs=overtime;t.flowStartAt=null;t.remainingMs=add;t.plannedMs+=add;t.endAt=wasRunning?now()+add:null;t.running=wasRunning;}else{t.remainingMs=currentRemaining()+add;t.plannedMs+=add;if(t.running)t.endAt=now()+t.remainingMs;}const saved=saveState();render();showToast(saved?T().addFive:T().storageFailed);}
+    function addFive(){if(!canControl())return;const t=state.timer;handleExpiry();if(t!==state.timer)return;t.durationAdjusted=true;const add=5*60000;if(t.flowOvertime){const wasRunning=t.running;const overtime=currentFlowElapsed();t.flowOvertime=false;t.flowElapsedMs=overtime;t.flowStartAt=null;t.remainingMs=add;t.plannedMs+=add;t.endAt=wasRunning?now()+add:null;t.running=wasRunning;}else{t.remainingMs=currentRemaining()+add;t.plannedMs+=add;if(t.running)t.endAt=now()+t.remainingMs;}const saved=saveState();render();showToast(saved?T().addFive:T().storageFailed);}
 
     function enterFlow({quiet=false}={}){const t=state.timer;if(t.flowOvertime)return;const threshold=t.endAt||now();t.flowOvertime=true;t.flowStartAt=threshold;t.remainingMs=0;t.endAt=null;t.running=true;if(!quiet){playChime('focus');notify(T().notificationFlow,T().flowStarted);}const saved=saveState();render();if(!quiet)showToast(saved?T().flowStarted:T().storageFailed);}
 
     function completeFocus({natural=false}={}){const t=state.timer;const elapsed=natural?t.plannedMs+t.flowElapsedMs:currentElapsed();if(elapsed<=0)return;const endedAt=natural?(t.endAt||now()):now();const overtime=t.flowOvertime?currentFlowElapsed():t.flowElapsedMs;state.history.unshift({id:`${now()}-${Math.random().toString(36).slice(2,8)}`,startedAt:t.startedAt||now()-elapsed,endedAt,durationMs:Math.max(0,elapsed),plannedMs:t.plannedMs,overtimeMs:overtime,round:t.round,intention:t.intention.trim(),distractions:t.distractions});state.history=state.history.slice(0,MAX_HISTORY);playChime('focus');notify(T().notificationFocus,outwardTask(T().focusDone));const next=t.round===ROUND_COUNT?'long':'short';loadPhase(next,t.round,false,assignedShortBreak(t,elapsed,overtime));if(state.settings.autoBreak)startTimer();const saved=saveState();renderToday();renderHistory();render();showToast(saved?T().sessionDone:T().storageFailed);}
 
     function completeBreak(){const oldRound=state.timer.round;playChime('break');notify(T().notificationBreak,T().breakDone);const nextRound=state.timer.mode==='long'?1:clamp(oldRound+1,1,ROUND_COUNT);loadPhase('focus',nextRound,false);if(state.settings.autoFocus)startTimer();const saved=saveState();render();showToast(saved?T().breakDone:T().storageFailed);}
-    function finishCurrent(){const t=state.timer;if(t.mode==='focus'&&t.running&&!t.flowOvertime&&state.settings.flow&&currentRemaining()===0)enterFlow({quiet:true});else handleExpiry();if(t!==state.timer||!canFinishCurrent())return;t.mode==='focus'?completeFocus():completeBreak();}
+    function finishCurrent(){if(!canControl())return;const t=state.timer;if(t.mode==='focus'&&t.running&&!t.flowOvertime&&state.settings.flow&&currentRemaining()===0)enterFlow({quiet:true});else handleExpiry();if(t!==state.timer||!canFinishCurrent())return;t.mode==='focus'?completeFocus():completeBreak();}
 
     function loadPhase(mode,round,keepIntention,assignedBreak=null){
       const intention=keepIntention?state.timer.intention:'';
@@ -445,9 +463,9 @@ SOFTWARE.</pre>
       if(assignedBreak!==null){state.timer.assignedBreak=assignedBreak;state.timer.durationAdjusted=true;}
       $('intentionInput').value=intention;updateIntentionCount();}
 
-    function handleExpiry(){const t=state.timer;if(!t.running||t.flowOvertime)return;if(currentRemaining()>0)return;if(t.mode==='focus'){if(state.settings.flow){enterFlow();return;}completeFocus({natural:true});}else completeBreak();}
+    function handleExpiry(){if(!canControl())return;const t=state.timer;if(!t.running||t.flowOvertime)return;if(currentRemaining()>0)return;if(t.mode==='focus'){if(state.settings.flow){enterFlow();return;}completeFocus({natural:true});}else completeBreak();}
 
-    function recordDistraction(){if(!canRecordDistraction())return;state.timer.distractions+=1;const saved=saveState();render();$('distractionButton').classList.remove('bump');void $('distractionButton').offsetWidth;$('distractionButton').classList.add('bump');let active=true;toastUndo=()=>{if(!active)return;active=false;state.timer.distractions=Math.max(0,state.timer.distractions-1);const undoSaved=saveState();render();showToast(undoSaved?T().undoDone:T().storageFailed);};showToast(saved?T().distractionAdded:T().storageFailed,saved?T().undo:'',saved?toastUndo:null);}
+    function recordDistraction(){if(!canControl())return;if(!canRecordDistraction())return;state.timer.distractions+=1;const saved=saveState();render();$('distractionButton').classList.remove('bump');void $('distractionButton').offsetWidth;$('distractionButton').classList.add('bump');let active=true;toastUndo=()=>{if(!active)return;active=false;state.timer.distractions=Math.max(0,state.timer.distractions-1);const undoSaved=saveState();render();showToast(undoSaved?T().undoDone:T().storageFailed);};showToast(saved?T().distractionAdded:T().storageFailed,saved?T().undo:'',saved?toastUndo:null);}
 
     function showToast(message,actionLabel='',action=null){clearTimeout(toastTimer);toastUndo=action;$('toastMessage').textContent=message;$('toastAction').textContent=actionLabel;$('toastAction').hidden=!action;$('toast').classList.add('show');toastTimer=setTimeout(()=>{$('toast').classList.remove('show');toastUndo=null;},3800);}
 
@@ -455,31 +473,32 @@ SOFTWARE.</pre>
     function playChime(kind){if(!state.settings.sound)return;try{unlockAudio();if(!audioCtx)return;const base=kind==='break'?520:660;[0,.12].forEach((delay,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=base+(i*120);g.gain.setValueAtTime(.0001,audioCtx.currentTime+delay);g.gain.exponentialRampToValueAtTime(.055,audioCtx.currentTime+delay+.015);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+.18);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+.2);});}catch(e){}}
     function notify(title,body){if(!state.settings.notify||!('Notification'in window)||Notification.permission!=='granted')return;try{new Notification(title,{body,silent:true});}catch(e){}}
 
-    async function toggleNotification(value){if(!value){state.settings.notify=false;saveState();return;}if(!('Notification'in window)){state.settings.notify=false;$('notifyToggle').checked=false;showToast(T().notificationUnsupported);return;}let permission=Notification.permission;if(permission==='default'){try{permission=await Notification.requestPermission();}catch(e){permission='denied';}}state.settings.notify=permission==='granted';$('notifyToggle').checked=state.settings.notify;saveState();if(!state.settings.notify)showToast(T().notificationDenied);}
+    async function toggleNotification(value){if(!canControl())return;const epoch=tabEpoch;if(!value){state.settings.notify=false;saveState();return;}if(!('Notification'in window)){state.settings.notify=false;$('notifyToggle').checked=false;showToast(T().notificationUnsupported);return;}let permission=Notification.permission;if(permission==='default'){try{permission=await Notification.requestPermission();}catch(e){permission='denied';}}if(epoch!==tabEpoch||!canControl())return;state.settings.notify=permission==='granted';$('notifyToggle').checked=state.settings.notify;saveState();if(!state.settings.notify)showToast(T().notificationDenied);}
 
     function pipCapability(){if('documentPictureInPicture'in window&&window.documentPictureInPicture&&typeof window.documentPictureInPicture.requestWindow==='function')return'interactive';const v=$('pipVideo');if(document.pictureInPictureEnabled&&v&&typeof v.requestPictureInPicture==='function'&&typeof $('pipCanvas').captureStream==='function')return'fallback';return'none';}
     function renderPipSupport(){
       const cap=pipCapability(),button=$('pipButton');
       const label=cap==='interactive'?T().pipInteractive:cap==='fallback'?T().pipFallback:T().pipUnsupported;
       $('pipSupportText').textContent=label;$('pipSupportNote').classList.toggle('sr-only',cap==='interactive');
-      button.title=label;button.disabled=cap==='none';button.setAttribute('aria-busy',pipPending?'true':'false');
+      button.title=label;button.disabled=!canControl()||cap==='none';button.setAttribute('aria-busy',pipPending?'true':'false');
       $('pipButtonText').textContent=(pipWin&&!pipWin.closed||document.pictureInPictureElement)?T().pipClose:T().pipOpen;
     }
 
     async function togglePip(){
-      if(pipPending)return;
+      if(!canControl()||pipPending)return;const epoch=tabEpoch;
       pipPending=true;renderPipSupport();
       try{
         if(pipWin&&!pipWin.closed){const previous=pipWin;previous.close();if(pipWin===previous){pipWin=null;pipKind='';}return;}
         if(document.pictureInPictureElement){await document.exitPictureInPicture();return;}
         const cap=pipCapability();
         if(cap==='interactive')await openDocumentPip();else if(cap==='fallback')await openVideoPip();
-      }catch(e){showToast(T().pipFailed);}
-      finally{pipPending=false;renderPipSupport();}
+      }catch(e){if(epoch===tabEpoch)showToast(T().pipFailed);}
+      finally{if(epoch===tabEpoch){pipPending=false;renderPipSupport();}}
     }
 
     async function openDocumentPip(){
-      const win=await window.documentPictureInPicture.requestWindow({width:420,height:260});
+      const epoch=tabEpoch;const win=await window.documentPictureInPicture.requestWindow({width:420,height:260});
+      if(epoch!==tabEpoch||!canControl()){win.close();return;}
       pipWin=win;pipKind='document';const d=win.document;
       win.addEventListener('pagehide',()=>{if(pipWin===win){pipWin=null;pipKind='';renderPipSupport();}},{once:true});
       d.head.innerHTML=`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f7f7f4;color:#20211f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif}body{display:flex;align-items:stretch}.pip{width:100%;min-height:100%;padding:16px 16px;display:grid;grid-template-rows:auto 1fr auto;gap:8px}.top{display:flex;align-items:center;justify-content:space-between;gap:8px}.mode{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:850;letter-spacing:.08em;color:#c35448}.dot{width:6px;height:6px;border-radius:50%;background:currentColor}.round{color:#74766f;font-size:10px}.center{display:grid;align-content:center;justify-items:center;min-width:0}.time{font-size:54px;font-weight:720;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}.task{margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#666963;font-size:11px}.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}button{height:40px;border:0;border-radius:8px;background:transparent;color:#686b65;font:650 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}button:hover{background:#f0f0ed}button.primary{background:#16624f;color:#fff;font-weight:750}button.primary:hover{background:#0e503f}@media(max-width:250px),(max-height:150px){.pip{padding:8px 8px;grid-template-rows:auto 1fr}.time{font-size:37px}.task,.actions{display:none}}@media(min-width:520px) and (min-height:290px){.pip{padding:16px 24px}.time{font-size:66px}.task{font-size:13px}.actions button{height:42px;font-size:12px}}</style>`;
@@ -492,17 +511,21 @@ SOFTWARE.</pre>
     function updateDocumentPip(){if(!pipWin||pipWin.closed||pipKind!=='document')return;const d=pipWin.document;d.documentElement.lang=lang;d.title=T().brand;const mode=d.getElementById('pMode');if(!mode)return;mode.style.color=state.timer.mode==='focus'?'#c35448':'#28775e';mode.querySelector('span:last-child').textContent=phaseText();d.getElementById('pRound').textContent=`${T().round} ${state.timer.round}/${ROUND_COUNT}`;d.getElementById('pTime').textContent=state.timer.flowOvertime?formatFlow(currentFlowElapsed()):formatMs(currentRemaining());d.getElementById('pTask').textContent=outwardTask(T().pipTaskEmpty);d.getElementById('pToggle').textContent=state.timer.running?T().pause:(state.timer.startedAt!==null?T().resume:T().start);d.getElementById('pAdd').setAttribute('aria-label',T().addFive);d.getElementById('pFinish').textContent=state.timer.mode==='focus'?T().complete:T().skipBreak;d.getElementById('pFinish').disabled=!canFinishCurrent();}
 
     async function openVideoPip(){
-      const canvas=$('pipCanvas'),video=$('pipVideo');
+      const epoch=tabEpoch,canvas=$('pipCanvas'),video=$('pipVideo');
       drawVideoPip();const stream=canvas.captureStream(4);
       function release(){
+        if(releaseVideo===release)releaseVideo=null;
         video.removeEventListener('leavepictureinpicture',release);
         for(const track of stream.getTracks())track.stop();
         if(video.srcObject===stream){video.pause();video.srcObject=null;if(pipKind==='video')pipKind='';}
         renderPipSupport();
       }
-      video.addEventListener('leavepictureinpicture',release);
+      releaseVideo=release;video.addEventListener('leavepictureinpicture',release);
       try{
-        video.srcObject=stream;await video.play();await video.requestPictureInPicture();
+        video.srcObject=stream;await video.play();
+        if(epoch!==tabEpoch||!canControl()){release();return;}
+        await video.requestPictureInPicture();
+        if(epoch!==tabEpoch||!canControl()){if(document.pictureInPictureElement===video&&video.srcObject===stream)await document.exitPictureInPicture();release();return;}
         if(video.srcObject===stream){pipKind='video';showToast(T().pipOpenedFallback);}
       }catch(e){release();throw e;}
     }
@@ -513,9 +536,9 @@ SOFTWARE.</pre>
 
     const AppConfirm={ask({title,message,okLabel}){return new Promise(resolve=>{confirmResolver=resolve;$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;$('confirmOk').textContent=okLabel||T().clear;$('confirmDialog').showModal();});},finish(value){if(!$('confirmDialog').open)return;$('confirmDialog').close();const r=confirmResolver;confirmResolver=null;if(r)r(value);}};
 
-    async function resetCurrent(){const original=state.timer;if(original.startedAt===null&&!original.running&&original.distractions===0){const mode=state.timer.mode,round=state.timer.round;loadPhase(mode,round,true,original.assignedBreak??null);saveState();render();return;}const ok=await AppConfirm.ask({title:T().resetTitle,message:T().resetMsg,okLabel:T().resetOk});if(!ok||state.timer!==original)return;const mode=state.timer.mode,round=state.timer.round;loadPhase(mode,round,true,original.assignedBreak??null);saveState();render();}
+    async function resetCurrent(){if(!canControl())return;const original=state.timer;if(original.startedAt===null&&!original.running&&original.distractions===0){const mode=state.timer.mode,round=state.timer.round;loadPhase(mode,round,true,original.assignedBreak??null);saveState();render();return;}const ok=await AppConfirm.ask({title:T().resetTitle,message:T().resetMsg,okLabel:T().resetOk});if(!ok||!canControl()||state.timer!==original)return;const mode=state.timer.mode,round=state.timer.round;loadPhase(mode,round,true,original.assignedBreak??null);saveState();render();}
 
-    async function clearHistory(){if(!state.history.length)return;const ok=await AppConfirm.ask({title:T().historyClearTitle,message:T().historyClearMsg,okLabel:T().clear});if(!ok)return;const previous=state.history;state.history=[];if(!saveState()){state.history=previous;return;}renderToday();renderHistory();}
+    async function clearHistory(){if(!canControl())return;if(!state.history.length)return;const epoch=tabEpoch;const ok=await AppConfirm.ask({title:T().historyClearTitle,message:T().historyClearMsg,okLabel:T().clear});if(!ok||epoch!==tabEpoch||!canControl())return;const previous=state.history;state.history=[];if(!saveState()){state.history=previous;return;}renderToday();renderHistory();}
 
     function exportData(){const payload={schemaVersion:1,exportedAt:new Date().toISOString(),app:{name:APP_CONFIG.name,version:APP_CONFIG.version},data:state};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`pomodoro-${todayKey()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);showToast(T().exported);}
 
@@ -554,23 +577,23 @@ SOFTWARE.</pre>
     }
     // Persist a candidate list before committing it. Never snapshot or restore the timer.
     function persistDurationSets(presets){
-      try{localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,lang,presets}));}
+      try{writeSnapshot({...state,lang,presets});}
       catch(e){setDurationSetMessage('durationSetFailed',true);return false;}
       state.presets=presets;return true;
     }
-    function saveDurationSet(){
+    function saveDurationSet(){if(!canControl())return;
       const preset=durationDraft();if(!preset){setDurationSetMessage('invalidMinutes',true);return;}
       if(state.presets.some(p=>sameDurations(p,preset))){setDurationSetMessage('durationSetDuplicate');return;}
       if(state.presets.length>=3){setDurationSetMessage('durationSetFull',true);return;}
       if(!persistDurationSets([...state.presets,preset]))return;
       setDurationSetMessage('durationSetSaved');renderDurationSets();
     }
-    function removeDurationSet(index){
+    function removeDurationSet(index){if(!canControl())return;
       const preset=state.presets[index];if(!preset)return;
       if(!persistDurationSets(state.presets.filter((_,i)=>i!==index)))return;
       removedPreset={preset,index};setDurationSetMessage('durationSetRemoved');renderDurationSets();$('durationSetSave').focus();
     }
-    function undoDurationSetRemoval(){
+    function undoDurationSetRemoval(){if(!canControl())return;
       if(!removedPreset)return;
       if(state.presets.some(p=>sameDurations(p,removedPreset.preset))){removedPreset=null;setDurationSetMessage('durationSetDuplicate');renderDurationSets();$('durationSetSave').focus();return;}
       if(state.presets.length>=3){setDurationSetMessage('durationSetFull',true);return;}
@@ -578,8 +601,8 @@ SOFTWARE.</pre>
       if(!persistDurationSets(presets))return;
       removedPreset=null;setDurationSetMessage('durationSetRestored');renderDurationSets();$('durationSetSave').focus();
     }
-    function openSettings(){const s=state.settings;fillDurationDraft(s);$('autoBreakToggle').checked=s.autoBreak;$('autoFocusToggle').checked=s.autoFocus;$('hideTaskToggle').checked=s.hideTask;$('scaleFlowBreakToggle').checked=s.scaleFlowBreak;setDurationSetMessage('');renderDurationSets();$('settingsDialog').showModal();}
-    function saveSettings(){
+    function openSettings(){if(!canControl())return;const s=state.settings;fillDurationDraft(s);$('autoBreakToggle').checked=s.autoBreak;$('autoFocusToggle').checked=s.autoFocus;$('hideTaskToggle').checked=s.hideTask;$('scaleFlowBreakToggle').checked=s.scaleFlowBreak;setDurationSetMessage('');renderDurationSets();$('settingsDialog').showModal();}
+    function saveSettings(){if(!canControl())return;
       const draft=durationDraft();if(!draft){showToast(T().invalidMinutes);return;}
       const old=deepCopy(state.settings);Object.assign(state.settings,draft,{autoBreak:$('autoBreakToggle').checked,autoFocus:$('autoFocusToggle').checked,hideTask:$('hideTaskToggle').checked,scaleFlowBreak:$('scaleFlowBreakToggle').checked});
       const untouched=!state.timer.running&&!state.timer.flowOvertime&&!state.timer.durationAdjusted&&state.timer.startedAt===null&&currentElapsed()===0;
@@ -590,12 +613,12 @@ SOFTWARE.</pre>
     }
 
     function bind(){
-      $('languageButton').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';applyLanguage();});$('helpButton').addEventListener('click',()=>$('helpDialog').showModal());$('helpClose').addEventListener('click',()=>$('helpDialog').close());
+      $('languageButton').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';applyLanguage();if(canControl())saveState();});$('helpButton').addEventListener('click',()=>$('helpDialog').showModal());$('helpClose').addEventListener('click',()=>$('helpDialog').close());
       $('helpDialog').addEventListener('click',(e)=>{const dialog=e.currentTarget;if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
       $('helpDialog').addEventListener('close',()=>$('helpButton').focus());
       $('mainToggleButton').addEventListener('click',toggleTimer);$('mobileToggleButton').addEventListener('click',toggleTimer);$('addFiveButton').addEventListener('click',addFive);$('mobileAddButton').addEventListener('click',addFive);$('finishButton').addEventListener('click',finishCurrent);$('mobileFinishButton').addEventListener('click',finishCurrent);$('resetTimerButton').addEventListener('click',resetCurrent);$('distractionButton').addEventListener('click',recordDistraction);$('pipButton').addEventListener('click',togglePip);
-      $('intentionInput').addEventListener('input',(e)=>{state.timer.intention=e.target.value;updateIntentionCount();saveState();updatePip();});
-      $('flowToggle').addEventListener('change',(e)=>{state.settings.flow=e.target.checked;saveState();});$('soundToggle').addEventListener('change',(e)=>{state.settings.sound=e.target.checked;saveState();if(e.target.checked)playChime('break');});$('notifyToggle').addEventListener('change',(e)=>toggleNotification(e.target.checked));
+      $('intentionInput').addEventListener('input',(e)=>{if(!canControl())return;state.timer.intention=e.target.value;updateIntentionCount();saveState();updatePip();});
+      $('flowToggle').addEventListener('change',(e)=>{if(!canControl())return;state.settings.flow=e.target.checked;saveState();});$('soundToggle').addEventListener('change',(e)=>{if(!canControl())return;state.settings.sound=e.target.checked;saveState();if(e.target.checked)playChime('break');});$('notifyToggle').addEventListener('change',(e)=>toggleNotification(e.target.checked));
       $('durationSetSave').addEventListener('click',saveDurationSet);$('durationSetUndo').addEventListener('click',undoDurationSetRemoval);
       $('settingsButton').addEventListener('click',openSettings);$('settingsClose').addEventListener('click',()=>$('settingsDialog').close());$('settingsCancel').addEventListener('click',()=>$('settingsDialog').close());$('settingsSave').addEventListener('click',saveSettings);$('exportButton').addEventListener('click',exportData);$('clearHistoryButton').addEventListener('click',clearHistory);
       $('confirmCancel').addEventListener('click',()=>AppConfirm.finish(false));$('confirmOk').addEventListener('click',()=>AppConfirm.finish(true));$('confirmDialog').addEventListener('cancel',(e)=>{e.preventDefault();AppConfirm.finish(false)});
@@ -605,15 +628,82 @@ SOFTWARE.</pre>
       document.addEventListener('keydown',(e)=>{if(e.key!=='Escape'||!$('historyExport').open)return;const inside=$('historyExport').contains(document.activeElement);$('historyExport').open=false;if(inside)$('historyExport').querySelector('summary').focus();});
       $('pipVideo').addEventListener('enterpictureinpicture',renderPipSupport);
       document.addEventListener('keydown',(e)=>{const tag=(e.target&&e.target.tagName||'').toLowerCase();if(e.repeat||e.isComposing||$('helpDialog').open||$('settingsDialog').open||$('confirmDialog').open||e.target?.isContentEditable||tag==='select'||tag==='input'||tag==='textarea'||tag==='button'||tag==='a'||tag==='summary'||e.target?.closest?.('#historyExport')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'){e.preventDefault();toggleTimer();}else if(e.key.toLowerCase()==='p'){e.preventDefault();togglePip();}else if(e.key.toLowerCase()==='d'){e.preventDefault();recordDistraction();}else if(e.key.toLowerCase()==='n'){e.preventDefault();finishCurrent();}});
-      document.addEventListener('visibilitychange',()=>{handleExpiry();render();});window.addEventListener('pagehide',saveState);
+      document.addEventListener('visibilitychange',()=>{if(tabMode==='mirror'&&!document.hidden)refreshMirror();handleExpiry();render();});
+      window.addEventListener('storage',e=>{if(tabMode==='mirror'&&(e.key===STORAGE_KEY||e.key===null))refreshMirror();});
+      window.addEventListener('pagehide',leavePage);
+      window.addEventListener('pageshow',e=>{if(e.persisted)joinTabs();});
     }
 
+    function readSnapshot(){
+      // A denied read must not be treated as an empty store and then overwritten.
+      return loadState(localStorage.getItem(STORAGE_KEY)??localStorage.getItem(LEGACY_KEY));
+    }
+    function showSnapshot(next){
+      state=next;lang=preferredLanguage();
+      $('flowToggle').checked=state.settings.flow;$('soundToggle').checked=state.settings.sound;
+      $('notifyToggle').checked=state.settings.notify&&'Notification'in window&&Notification.permission==='granted';
+      applyLanguage();
+    }
+    function refreshMirror(){try{showSnapshot(readSnapshot());}catch(e){/* Keep the last visible snapshot, never write it back. */}}
+    function useSession(){
+      tabMode='session';
+      if(!resumeSession){
+        try{state=readSnapshot();}catch(e){state=defaults();}
+        // There may be another live timer. Bring its data across for viewing,
+        // but do not complete its session or send a second notification.
+        const t=state.timer;
+        if(t.running){
+          if(t.flowOvertime){t.flowElapsedMs=currentFlowElapsed();t.flowStartAt=null;}
+          else{
+            t.remainingMs=currentRemaining();
+            if(!t.remainingMs&&t.mode==='focus'&&state.settings.flow){t.flowOvertime=true;t.flowElapsedMs+=Math.max(0,now()-t.endAt);}
+            t.endAt=null;
+          }
+          t.running=false;
+        }
+      }
+      resumeSession=false;showSnapshot(state);handleExpiry();
+    }
+    function joinTabs(){
+      const epoch=++tabEpoch;
+      tabMode='checking';
+      try{
+        if(resumeSession||!navigator.locks){useSession();return;}
+        refreshMirror();
+        // Avoid flashing the mirror notice during an uncontested first load.
+        setTimeout(()=>{if(epoch===tabEpoch&&tabMode==='checking'){tabMode='mirror';refreshMirror();render();}},150);
+        pendingLock=new AbortController();
+        navigator.locks.request(STORAGE_KEY,{signal:pendingLock.signal},async()=>{
+          if(epoch!==tabEpoch)return;
+          pendingLock=null;
+          let snapshot;
+          try{snapshot=readSnapshot();}catch(e){useSession();return;}
+          // This read is inside the exclusive lock, not the snapshot rendered while waiting.
+          // Keep the lock until pagehide, including while this tab is in the background.
+          tabMode='owner';showSnapshot(snapshot);
+          if(!$('notifyToggle').checked)state.settings.notify=false;
+          if(!saveState()){useSession();return;}
+          handleExpiry();
+          await new Promise(resolve=>{releaseLock=resolve;});
+        }).catch(()=>{if(epoch===tabEpoch){pendingLock=null;useSession();}});
+      }catch(e){useSession();}
+    }
+    function leavePage(){
+      ++tabEpoch;resumeSession=tabMode==='session';tabMode='away';
+      pendingLock?.abort();pendingLock=null;
+      // User actions were saved at the time they happened. Never flush a cached snapshot here.
+      releaseLock?.();releaseLock=null;
+      if($('settingsDialog').open)$('settingsDialog').close();
+      AppConfirm.finish(false);toastUndo=null;removedPreset=null;$('toast').classList.remove('show');
+      if(pipWin&&!pipWin.closed)pipWin.close();
+      if(document.pictureInPictureElement===$('pipVideo'))document.exitPictureInPicture().catch(()=>{});
+      releaseVideo?.();pipPending=false;
+    }
     function init(){
       $('buildVersion').textContent=APP_CONFIG.version;$('footerVersion').textContent='v'+APP_CONFIG.version;
       const iso=new Date(BUILD_MANIFEST.generatedAtUtc).toISOString();
       $('builtAt').setAttribute('datetime',iso);$('builtAt').textContent=iso.slice(0,16).replace('T',' ')+' UTC';
-      $('flowToggle').checked=state.settings.flow;$('soundToggle').checked=state.settings.sound;$('notifyToggle').checked=state.settings.notify&&'Notification'in window&&Notification.permission==='granted';if(!$('notifyToggle').checked)state.settings.notify=false;
-      $('intentionInput').value=state.timer.intention||'';bind();applyLanguage();handleExpiry();render();renderToday();renderHistory();renderPipSupport();
+      bind();applyLanguage();joinTabs();
       setInterval(()=>{handleExpiry();render();},250);
     }
     init();

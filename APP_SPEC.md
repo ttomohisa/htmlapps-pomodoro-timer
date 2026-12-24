@@ -2,7 +2,7 @@
 
 ## 1. Product identity
 
-- **Current version:** 1.1.0
+- **Current version:** 1.1.1
 - **Working name:** Pomodoro Timer / ポモドーロタイマー
 - **One-sentence purpose:** Keep the current focus session visible and controllable in a small Picture-in-Picture window while the user works elsewhere.
 - **Primary users:** People who work in browser tabs, editors, spreadsheets, and desktop apps and want a lightweight focus timer without an account.
@@ -42,7 +42,8 @@ A normal browser timer disappears behind the work it is timing. This app keeps t
 
 ## 5. Data and privacy
 
-- Settings, history, saved duration sets and the active timer share the existing local storage key `bk-pomodoro-v1`. No migration is required for valid previous data. Storage is scoped to the browser and location. Clearing it may erase the only copy.
+- Settings, history, saved duration sets and the active timer use the authoritative `bk-pomodoro-v2` key in v1.1.1. Migrate valid `bk-pomodoro-v1` data on first open only; retain the old key without treating it as a live source once migrated. A still-open version ≤1.1.0 may persist its own state but not overwrite the new authoritative copy. Subsequent legacy sessions are not synchronized to the new version. Clearing current history does not erase a legacy copy; use the browser's site-data controls only if intentional full deletion is desired and all tabs are closed.
+- Coordinate current-version pages sharing the same storage location so that only the active holder writes the saved timer. Secondary tabs observe the authoritative state, cannot mutate it or trigger duplicate timer alerts, and resume from the current stored state when ownership passes. No stale pagehide write. If storage or coordination is unavailable at startup, enter an explicit session-only mode without writing shared state; pause an imported running timer to prevent duplicate sounds/notifications. If a write fails after ownership was established, retain control and the in-memory edits, warn persistently until a subsequent successful save, and preserve the history on a failed destructive action. Never silently overwrite saved data. Storage remains browser/location scoped; file URL behavior depends on the browser. Export schema is unchanged.
 - Task privacy is opt-in and affects display only: omit the task from Document PiP, the video PiP surface and future system notifications. Saving the setting updates an open mini timer; when storage is unavailable the change applies only in memory. Notifications already delivered cannot be recalled. Main-tab task text, history, reuse and local exports remain unchanged. This is not a screen-sharing or OS-level privacy filter. Exported JSON/CSV is a local file under the user's control.
 - The app performs no runtime network request. HTML served over GitHub Pages requires the initial download, while standalone files can run offline.
 - No login, analytics, telemetry, advertising SDK, or server-side storage is included.
