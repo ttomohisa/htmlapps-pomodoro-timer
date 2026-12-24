@@ -91,6 +91,57 @@
     @media(max-width:620px){.brand{flex:1}.header-inner{gap:8px;padding:8px 16px}.header-actions{gap:0}.page-intro p{font-size:12px}.intention-input,.field input,.history-search input{font-size:16px}.pip-button{padding:8px}.timer-foot{margin-top:8px}.side-stack{margin-top:8px}.timer-actions .btn{min-width:0}}
 #helpDialog[open]{display:flex;flex-direction:column}#helpDialog .dialog-header{flex:none}#helpDialog .dialog-body{min-height:0;flex:1 1 auto}
     .tab-notice{margin:0 0 16px;padding-left:8px;border-left:2px solid var(--accent);font-size:13px;color:var(--text)}
+
+    /* Browser Kitty header controls. Keep the touch targets on both layouts. */
+    [data-bk-actions] {
+      --bk-control-color: #666963;
+      --bk-control-hover: #20211f;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 16px;
+    }
+    [data-bk-actions] > button[data-bk-action] {
+      box-sizing: border-box;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--bk-control-color);
+      font: 750 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: normal;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-bk-actions] > [data-bk-action="help"] svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    [data-bk-actions] > button[data-bk-action]:hover {
+      color: var(--bk-control-hover);
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-bk-actions] > button[data-bk-action]:active { transform: none; opacity: .65; }
+    [data-bk-actions] > button[data-bk-action]:focus:not(:focus-visible) { outline: none; }
+    [data-bk-actions] > button[data-bk-action]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (max-width: 680px), (pointer: coarse) {
+      [data-bk-actions] { column-gap: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -100,9 +151,9 @@
         <div class="brand-mark" aria-hidden="true"><svg fill="#16624f" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="16"/><path d="m23.22 18.95c-1.06.12-2.05.39-3.06.74-1.41.62-2.66 1.4-3.83 2.42-2.44 2.4-3.99 5.36-4.65 8.72-.8 3.89-.07 8.02 1.5 11.63.73 1.39 1.57 2.61 2.55 3.83.49.5.97.99 1.47 1.48 1.44 1.18 2.93 2.17 4.59 3 1.4.6 2.82 1.02 4.29 1.38 1.01.2 2.04.36 3.06.46.71.01 1.44.03 2.15.11 5.47 0 11.2-1.4 15.46-5 4.41-3.94 6.29-9.78 5.71-15.57-.58-4.8-2.99-9.2-7.19-11.75-1.05-.53-2.07-.94-3.22-1.23-.71-.13-1.39-.24-2.12-.23.73 1.2 1.75 2.44 1.77 3.92-.3 1.23-1.69 1.2-2.71 1.08-2.14-.04-4.39-.74-6.28-1.74-.25-.15-.5-.27-.76-.4-.8.45-1.6.84-2.45 1.18-1.48.5-3.03.94-4.59.96-1.01.12-2.21.15-2.64-.97-.06-1.48.92-2.84 1.76-3.98-.25-.04-.52-.05-.81-.04zm8.58 10.53c.49.03.66.12 1.06.43.5 1.01.26 2.4.26 3.52.06.24-.09.76.21.84 1.2-.57 2.36-1.29 3.52-1.95 1.18-.66 2.39-1.52 3.67-1.93.77.04 1.31.71 1.13 1.46-.75 1.05-2.13 1.42-3.17 2.13-.97.54-1.93 1.09-2.91 1.63-.47.36-1.27.48-1.24 1.19-.36 1.1-1.1 1.73-2.23 1.94-.9-.02-1.7-.48-2.2-1.23-.39-.91-.42-1.54 0-2.45.29-.48.92-.65.88-1.27 0-.67-.03-1.33.05-1.99-.01-.92-.14-2.07.97-2.32zm2.6-20.94c-2.07.67-3.37 2.48-3.87 4.53-.15 1.07-.15 2.13-.16 3.21-.15 0-.13.08-.46-.1-1.94-1.24-4.01-1.69-6.28-1.69-.53.16-2.65-.01-2.19.97 1.58 1.68 3.51 2.49 5.75 2.79-.04.36-.83.63-1.06.94-.66.66-1.22 1.33-1.7 2.14-.15.3-.26.58-.36.9.75-.05 1.51-.19 2.26-.3 1.22-.23 2.37-.51 3.53-.97.71-.35 1.36-.74 1.99-1.22.1 0 .2.01.3.02 2.21 1.71 4.95 2.2 7.66 2.49.26-.19-.52-1.15-.6-1.43-.7-.99-1.52-1.76-2.48-2.5.63-.26 1.41-.22 2.06-.48.94-.34 1.79-.76 2.6-1.35 1.83-1.46 1.48-1.79-.71-1.95-1.73-.17-3.44.14-5.06.76-.72.36-1.42.81-2.11 1.17-.1-1.41-.11-2.74.65-3.97.67-.91 2.21-1.13 2.07-2.5-.28-.94-.87-1.39-1.83-1.46z" fill="#fff"/><rect x="30.98" y="23.97" width="1.99" height="3.78" rx=".99"/><rect x="30.98" y="43.21" width="1.99" height="3.83" rx=".99"/><rect x="19.6" y="35.16" width="3.88" height="2.05" rx="1.025"/><rect x="40.47" y="35.16" width="3.88" height="2.05" rx="1.025"/></svg></div>
         <h1 class="brand-name" id="brandName">ポモドーロタイマー</h1>
       </div>
-      <div class="header-actions">
-        <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え">EN</button>
-        <button class="header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" title="使い方と注意事項"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.8 9.3a2.35 2.35 0 0 1 4.55.85c0 1.85-2.35 2.05-2.35 3.65" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1" fill="currentColor"/></svg></button>
+      <div class="header-actions" data-bk-actions>
+        <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-bk-action="language">EN</button>
+        <button class="header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" title="使い方と注意事項" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button>
       </div>
     </div>
   </header>
@@ -164,7 +215,7 @@
   <div class="mobile-dock" id="mobileDock" role="group" aria-label="タイマー操作"><button class="dock-btn" id="mobileAddButton" type="button" aria-label="5分追加">+5</button><button class="dock-btn primary" id="mobileToggleButton" type="button">スタート</button><button class="dock-btn" id="mobileFinishButton" type="button" aria-label="Complete and advance"><svg viewBox="0 0 24 24" fill="none"><path d="m6 12 4 4 8-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-message" id="toastMessage"></span><button class="toast-action" id="toastAction" type="button"></button></div>
 
-  <dialog id="helpDialog" aria-labelledby="helpTitle"><div class="dialog-header"><h2 id="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="helpClose" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="dialog-body" id="helpBody"><div id="helpContent"></div><details class="build-details" id="appInfo">
+  <dialog id="helpDialog" aria-labelledby="helpTitle" data-bk-panel="help"><div class="dialog-header"><h2 id="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="helpClose" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="dialog-body" id="helpBody"><div id="helpContent"></div><details class="build-details" id="appInfo">
           <summary>
             <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
             <span id="aboutLabel">アプリ情報</span>
@@ -377,8 +428,15 @@ SOFTWARE.</pre>
       const status=timerStatusText();if($('timerStatus').textContent!==status)$('timerStatus').textContent=status;$('flowPill').classList.toggle('show',t.flowOvertime);$('flowPill').textContent=T().flow;
       let progress=t.flowOvertime?1:clamp((t.plannedMs-remain)/Math.max(1,t.plannedMs),0,1);$('timerRing').style.setProperty('--progress',`${progress*360}deg`);
       renderRounds();
-      const toggleText=t.running?T().pause:(t.startedAt!==null?T().resume:T().start);$('mainToggleText').textContent=toggleText;$('mobileToggleButton').textContent=toggleText;
-      $('mainToggleIcon').innerHTML=t.running?'<svg viewBox="0 0 24 24" fill="none" width="17" height="17"><path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" fill="none" width="17" height="17"><path d="m9 7 8 5-8 5z" fill="currentColor"/></svg>';
+      // Keep the hit target stable while the timer repaints during a press.
+      const toggleText=t.running?T().pause:(t.startedAt!==null?T().resume:T().start);
+      const mainLabel = $('mainToggleText');
+      const toggleIcon = $('mainToggleIcon');
+      if (mainLabel.textContent !== toggleText || !toggleIcon.firstChild) {
+        mainLabel.textContent = toggleText;
+        toggleIcon.innerHTML = t.running?'<svg viewBox="0 0 24 24" fill="none" width="17" height="17"><path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" fill="none" width="17" height="17"><path d="m9 7 8 5-8 5z" fill="currentColor"/></svg>';
+      }
+      if ($('mobileToggleButton').textContent !== toggleText) $('mobileToggleButton').textContent = toggleText;
       $('finishButton').textContent=t.mode==='focus'?T().finish:T().skipBreak;$('finishButton').disabled=!canFinishCurrent();$('mobileFinishButton').disabled=!canFinishCurrent();$('mobileFinishButton').setAttribute('aria-label',t.mode==='focus'?T().finish:T().skipBreak);updateHistoryReuse();refreshDay();$('distractionButton').disabled=!canRecordDistraction();$('distractionCount').textContent=t.distractions;
       const readonly=!canControl();
       for(const id of ['mainToggleButton','mobileToggleButton','addFiveButton','mobileAddButton','resetTimerButton','flowToggle','soundToggle','notifyToggle','settingsButton','clearHistoryButton'])$(id).disabled=readonly;

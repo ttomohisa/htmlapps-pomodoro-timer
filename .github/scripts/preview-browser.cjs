@@ -32,8 +32,38 @@ async function waitForDeployment(url, digest) {
   }
 }
 
+async function checkHeader(page, lang, language, help, dialog) {
+  // Older PRs can still use the previous header. Their interaction tests run below.
+  if (!await page.locator('[data-bk-actions]').count()) return;
+  const target = lang === 'ja' ? 'EN' : 'JA';
+  const switchLabel = lang === 'ja' ? '英語に切り替え' : 'Switch to Japanese';
+  const helpLabel = lang === 'ja' ? '使い方と注意事項' : 'How to use & notes';
+  assert.equal((await language.innerText()).trim(), target);
+  assert.equal(await help.getAttribute('aria-controls'), await dialog.getAttribute('id'));
+  assert.equal(await help.getAttribute('aria-haspopup'), 'dialog');
+  for (const [control, action, label] of [[language, 'language', switchLabel], [help, 'help', helpLabel]]) {
+    assert.equal(await control.getAttribute('data-bk-action'), action);
+    assert.equal(await control.getAttribute('aria-label'), label);
+    assert.equal(await control.getAttribute('title'), label);
+  }
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const [left, right, icon] = await Promise.all([
+    language.boundingBox(), help.boundingBox(), help.locator('svg').boundingBox()
+  ]);
+  const gap = await page.evaluate(() => matchMedia('(max-width: 680px), (pointer: coarse)').matches ? 8 : 16);
+  for (const rect of [left, right]) {
+    assert.ok(rect && Math.abs(rect.width - 44) < 1 && Math.abs(rect.height - 44) < 1, 'Expected 44px buttons');
+    assert.ok(rect.x >= -1 && rect.x + rect.width <= page.viewportSize().width + 1, 'Button off screen');
+  }
+  assert.ok(icon && Math.abs(icon.width - 20) < 1 && Math.abs(icon.height - 20) < 1, 'Expected 20px Help icon');
+  assert.ok(Math.abs(left.y - right.y) < 1 && Math.abs(right.x - left.x - left.width - gap) < 1,
+    'Expected language and Help side by side in that order');
+}
+
 async function checkControls(page, width, start) {
   const dialog = page.locator('#helpDialog');
+  const switcher = page.locator('#languageButton');
+  const help = page.locator('#helpButton');
   const time = page.locator('#timerTime');
   const toggle = page.locator(width <= 620 ? '#mobileToggleButton' : '#mainToggleButton');
   await time.waitFor();
@@ -42,22 +72,28 @@ async function checkControls(page, width, start) {
     await page.locator('html[lang="' + language + '"]').waitFor({state:'attached'});
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
       'Horizontal page overflow in ' + language);
-    await page.locator('#helpButton').click();
+    await checkHeader(page, language, switcher, help, dialog);
+    if (language === 'ja') await help.click();
+    else await help.press('Enter');
     await dialog.waitFor({state:'visible'});
     assert.equal(await page.locator('#helpTitle').innerText(), heading);
     assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
       'Horizontal help overflow in ' + language);
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
-    await page.locator('#languageButton').click();
+    if (language === 'en') assert.ok(await help.evaluate(el => el === document.activeElement), 'Help focus was lost');
+    await switcher.click();
   }
   await page.locator('html[lang="ja"]').waitFor({state:'attached'});
-  await toggle.click();
-  assert.equal(await page.locator('#timerStatus').innerText(), '集中中');
+  const status = page.locator('#timerStatus');
+  // Hold the pointer across a 250ms timer redraw. Replacing the label can cancel WebKit clicks.
+  await toggle.click({delay:350});
+  await status.filter({hasText:/^集中中$/}).waitFor({state:'attached'});
   await page.clock.setFixedTime(start + 5000);
-  await toggle.click();
+  // Exercise keyboard activation as well as a pointer while the timer is repainting.
+  await toggle.press('Space');
+  await status.filter({hasText:/^一時停止中$/}).waitFor({state:'attached'});
   assert.equal(await time.innerText(), '24:55');
-  assert.equal(await page.locator('#timerStatus').innerText(), '一時停止中');
 }
 
 async function checkViewport(browser, url, digest, width, height) {
