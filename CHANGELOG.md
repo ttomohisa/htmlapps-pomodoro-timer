@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.1.2 - 2026-12-24
+
+- Incorporate the remaining applicable fixes from the superseded v1.0.5 work without rolling back later behavior: avoid an immediately obsolete Flow alert when +5 is pressed before the deadline transition is rendered, and keep round indicators stable between updates.
+- Try the display-only Video PiP path if the interactive Document PiP request fails, when supported and the same controlling tab still owns the timer.
+- Show seconds in Today for positive totals under one minute, avoid repeated redraw of history reuse controls, and retain distraction Undo when changes cannot be saved (only within the same timer and controller).
+- Preserve elapsed focus time, privacy, existing saved data, the v1.1.1 multi-tab safeguards and established distribution formats.
+
 ## 1.1.1 - 2026-12-24
 
 - Protect the saved timer, history and settings from stale tabs by coordinating current-version tabs and allowing only one tab to control persistent state.

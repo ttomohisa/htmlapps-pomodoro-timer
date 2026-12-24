@@ -133,6 +133,9 @@ async function denied(p){
 }
 // Controlled PiP completions exercise cancellation and stale callbacks without an OS popup.
 function documentApi(){
+  // Isolate the Document-only lifecycle. The separate PR12 suite exercises
+  // automatic Document-to-Video fallback and both APIs' cancellation paths.
+  Object.defineProperty(document,'pictureInPictureEnabled',{value:false});
   window.qaPip={requests:0,windows:[],reject:null};
   Object.defineProperty(window,'documentPictureInPicture',{value:{requestWindow(){
     const qa=window.qaPip;qa.requests++;

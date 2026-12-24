@@ -2,7 +2,7 @@
 
 ## 1. Product identity
 
-- **Current version:** 1.1.1
+- **Current version:** 1.1.2
 - **Working name:** Pomodoro Timer / ポモドーロタイマー
 - **One-sentence purpose:** Keep the current focus session visible and controllable in a small Picture-in-Picture window while the user works elsewhere.
 - **Primary users:** People who work in browser tabs, editors, spreadsheets, and desktop apps and want a lightweight focus timer without an account.
@@ -28,14 +28,14 @@ A normal browser timer disappears behind the work it is timing. This app keeps t
 - Customizable focus, short-break, and long-break durations, plus up to three locally stored duration sets.
 - Start, pause, resume, add five minutes, complete/advance, and reset controls.
 - Optional one-line task in the main UI. By default it is also shown in interactive Document PiP, display-only video PiP and notifications where applicable.
-- Distraction counter with undo.
-- Flow mode (enabled by default): after focus reaches zero, count overtime upward until the user finishes; a break is not started solely by reaching zero.
+- Distraction counter with undo, including in an isolated or failed-write session; the undo action is restricted to the same timer and controller epoch.
+- Flow mode (enabled by default): after focus reaches zero, count overtime upward until the user finishes; a break is not started solely by reaching zero. If +5 is pressed just after the deadline but before the expiry transition has been announced, preserve elapsed time and extend without sending a redundant, immediately obsolete Flow notification or chime. Already delivered alerts are not recalled.
 - Optional proportional short breaks (off by default): when finishing rounds 1–3 after **positive** Flow overtime, multiply total active focus time by the short-break-to-focus ratio captured on the first Start. Round to the nearest whole minute (half-up), clamp between the currently configured short-break length and 60 minutes. Example: 25:5 and 50 active minutes yields 10. Pauses are excluded. +5 alone does not qualify; previously accrued Flow time still counts if the countdown is extended afterward. Without positive Flow overtime, use the fixed short break; round 4 always uses the configured long break.
 - Settings are drafts until saved. Changing the focus or break settings during an active focus session does not replace the start ratio. On reload, valid older active sessions without a ratio use their saved durations. Auto-start uses the assigned break duration; resetting that break restores the assigned duration, not a manual +5. A scaled break does not rewrite settings, duration sets or history.
 - Interactive Document Picture-in-Picture when available.
-- Canvas/video Picture-in-Picture fallback when supported; it is display-only. Closing either kind of PiP leaves the timer and history alone.
+- Canvas/video Picture-in-Picture fallback when supported; it is display-only. If an interactive Document PiP request fails and Video PiP is available, try that display-only path while the same page retains control. Do not retry or open a fallback after a user cancellation, and if both paths fail retain normal timer operation and show the failure. Ownership loss invalidates pending requests and releases resources; closing either kind leaves the timer and history alone.
 - Desktop notifications and synthesized local chime are optional.
-- Local history (up to 300 focus sessions), a Today summary, Today/All and task-text filters, and intention reuse before the next focus session starts, stored in `localStorage`.
+- Local history (up to 300 focus sessions), a Today summary (rounded seconds clamped to 1–59 for a positive total under one minute), Today/All and task-text filters, and intention reuse before the next focus session starts, stored in `localStorage`.
 - CSV export of the currently filtered focus history and JSON export of settings, active timer state, and all history. No JSON import or in-app restore.
 - Japanese/English UI without reload.
 - Keyboard shortcuts when focus is not inside a form control.
@@ -62,7 +62,7 @@ A normal browser timer disappears behind the work it is timing. This app keeps t
 - Mobile layout should feel app-like with a prominent timer and safe-area-aware bottom controls.
 - All icon-only controls need accessible names.
 - Keyboard focus must be visible.
-- Motion must respect `prefers-reduced-motion`.
+- Motion must respect `prefers-reduced-motion`. Keep round-indicator DOM nodes stable during repeated countdown rendering; update only when the relevant phase, round or language changes. Avoid repeated writes to the history reuse controls when eligibility has not changed; update when rows, focus eligibility, language or tab control changes.
 - Status and toast messages use an `aria-live` region.
 - Destructive resets use an in-app confirmation dialog.
 - While any native modal is open, both root and body background scrolling are locked; Help and Settings retain their existing inner scrolling layouts.
