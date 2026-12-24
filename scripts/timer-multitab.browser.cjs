@@ -144,9 +144,21 @@ async function modern(open,scope,lang,width){
 }
 async function competing(open){
   const pages=await Promise.all([open(),open(),open()]);
-  await Promise.race(pages.map(p=>active(p)));
-  const owners=[];for(const p of pages)if(await p.locator('#tabNotice').isHidden())owners.push(p);
+  // During lock acquisition the notice is intentionally hidden, but the timer
+  // controls are disabled. Wait for every tab to finish that checking state.
+  await Promise.all(pages.map(p=>p.waitForFunction(()=>{
+    const notice=document.getElementById('tabNotice'), toggle=document.getElementById('mainToggleButton');
+    return !!notice&&!!toggle&&notice.hidden!==toggle.disabled;
+  })));
+  const owners=[];
+  for(const p of pages){
+    if(await p.locator('#tabNotice').isHidden()&&await p.locator('#mainToggleButton').isEnabled())owners.push(p);
+    else await mirror(p);
+  }
   assert.equal(owners.length,1,'only one initial controller');
+  const locks=await owners[0].evaluate(()=>navigator.locks.query());
+  assert.equal(locks.held.filter(lock=>lock.name===KEY).length,1,'one exclusive storage lock');
+  assert.equal(locks.pending.filter(lock=>lock.name===KEY).length,2,'both mirrors are waiting for the lock');
   const owner=owners[0],waiting=pages.filter(p=>p!==owner);
   for(const p of waiting)await mirror(p);
   await owner.locator('#intentionInput').fill(TASK);
