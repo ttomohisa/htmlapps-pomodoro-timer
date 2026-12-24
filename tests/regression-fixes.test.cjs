@@ -49,12 +49,13 @@ test('malformed saved history is discarded without preventing a valid entry from
 });
 
 test('sub-minute sessions show seconds, not a misleading full minute', () => {
-  for(const [locale,suffix] of [['en',' sec'],['ja','秒']]){
+  for(const [locale,suffix,labelText] of [['en',' sec','focus time'],['ja','秒','集中時間']]){
     const a=makeApp({locale});
     a.click('mainToggleButton');a.advance(20*1000);a.click('finishButton');
     const label=a.el('historyList').children[0].children[2].children[0].textContent;
     assert.equal(label,'20'+suffix);
-    assert.equal(a.el('todayMinutes').textContent,'0');
+    assert.equal(a.el('todayMinutes').textContent,'20'+suffix);
+    assert.equal(a.el('todayMinutesLabel').textContent,labelText);
   }
 });
 

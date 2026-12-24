@@ -16,7 +16,7 @@ Start a focus session and keep the countdown in a small window above your work. 
 
 ### Flow overtime
 
-**Flow overtime is on by default.** Reaching zero during focus starts counting *up*; it doesn't force a break. Turn Flow off for a fixed stop. **+5** instead extends your countdown by five minutes. You can pause and resume, or record a distraction during a started focus session and undo an accidental tap.
+**Flow overtime is on by default.** Reaching zero during focus starts counting *up*; it doesn't force a break. Turn Flow off for a fixed stop. **+5** instead extends your countdown by five minutes. If you extend just after reaching zero before the Flow alert has been sent, the timer extends without that unnecessary alert while preserving elapsed focus time. You can pause and resume, or record a distraction during a started focus session and undo an accidental tap.
 
 For a longer break after an extended session, enable **Settings → Extend short breaks after Flow** and save. With focus set to 25 minutes and short breaks to 5 minutes, finishing after 50 minutes of actual focus gives you a 10-minute break. Paused time doesn't count. Without Flow overtime you get the usual short break; every fourth round still gets the normal long break.
 
@@ -24,7 +24,7 @@ The ratio comes from the focus and short-break settings when you first press Sta
 
 ## Picture-in-Picture
 
-When Document Picture-in-Picture is available, the mini timer has its own start/pause, +5 and finish controls. Video PiP shows the timer and task but leaves the controls in the main tab. If neither is available, use the timer in the main tab as usual. Availability depends on the browser, OS and how you opened the HTML. Closing the mini timer doesn't end the session.
+When Document Picture-in-Picture is available, the mini timer has its own start/pause, +5 and finish controls. Video PiP shows the timer and task but leaves the controls in the main tab. If opening Document PiP fails, the app can try Video PiP when supported; browser policies may still prevent it from opening. Cancelling the request does not open another window. If neither is available, use the timer in the main tab as usual. Availability depends on the browser, OS and how you opened the HTML. Closing the mini timer doesn't end the session.
 
 To keep a task name out of sight while using the mini timer, enable **Settings → Hide task in mini timer and notifications**, then save. An open mini timer switches to the timer name instead, and new notifications omit the task. This doesn't hide the main tab, history or exports, or recall notifications already shown. If you're sharing your whole screen, the main tab can still reveal the task. If the browser warns that settings couldn't be saved, check the option again after reloading.
 
@@ -48,7 +48,7 @@ If this browser cannot coordinate tabs or save locally, the app explains that ch
 
 ## Session history
 
-The last 300 completed focus sessions stay in this browser. Today’s totals use the local date a session ended. Filter by Today/All or search your task text. Reuse a past task before starting a new focus session.
+The last 300 completed focus sessions stay in this browser. Today’s totals use the local date a session ended. Positive recorded time under one minute is displayed in seconds (rounded to 1–59 seconds); longer totals remain in minutes. Filter by Today/All or search your task text. Reuse a past task before starting a new focus session.
 
 **Export data:** CSV includes the currently filtered focus history, with UTC timestamps and minutes suitable for a spreadsheet. JSON includes settings, the current timer and all retained history, regardless of the filter. The app cannot import that JSON file. There are no accounts, shared task lists or cross-device sync.
 
