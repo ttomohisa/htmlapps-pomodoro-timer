@@ -43,12 +43,13 @@ function preserved(s){
   assert.deepEqual(s.history.map(h=>h.intention),[TASK]);
 }
 async function test(browser,file,lang,width,name,run){
-  const ctx=await browser.newContext({viewport:{width,height:width===320?568:900},locale:lang,timezoneId:'UTC',offline:true,hasTouch:width===320,acceptDownloads:true});
   const web=process.env.POMODORO_TEST_HTTPS==='1';
+  const ctx=await browser.newContext({viewport:{width,height:width===320?568:900},locale:lang,timezoneId:'UTC',offline:!web,hasTouch:width===320,acceptDownloads:true});
   const url=web?'https://timer.invalid/standalone.html':pathToFileURL(path.resolve(file)).href, errors=[], requests=[];
   // Optional secure-origin path for engines that isolate file URLs. Only the
-  // top-level document is served; offline:true forbids actual HTTP traffic.
-  if(web){const body=await fs.readFile(file);await ctx.route(url,r=>r.fulfill({contentType:'text/html',body}));}
+  // top-level document is served; all other requests are explicitly blocked.
+  if(web){const body=await fs.readFile(file);await ctx.route('**/*',r=>r.request().url()===url&&r.request().isNavigationRequest()
+    ?r.fulfill({contentType:'text/html',body}):r.abort());}
   ctx.setDefaultTimeout(6000);
   ctx.on('request',r=>{if(/^https?:/.test(r.url())&&!(web&&r.url()===url&&r.isNavigationRequest()&&r.resourceType()==='document'))requests.push(r.url());});
   const open=async(body,init)=>{
@@ -76,8 +77,8 @@ async function legacyRace(open,body,ownerFirst){
   // Exercise a real legacy edit and a real unload, not just setItem from the test.
   await a.locator('#intentionInput').fill('Old version still running');
   assert.notEqual(await raw(b,LEGACY),initial);
-  if(ownerFirst)await b.close({runBeforeUnload:true});
-  await a.close({runBeforeUnload:true});
+  if(ownerFirst)await b.close();
+  await a.close();
   const c=await open();if(ownerFirst)await active(c);else await mirror(c);
   await c.waitForFunction(()=>localStorage.getItem('qa-old-closed')==='yes');
   preserved(await readState(c));
@@ -130,7 +131,7 @@ async function modern(open,scope,lang,width){
   await b.reload();await mirror(b);assert.equal(await b.locator('#timerTime').innerText(),'0:45');
   // The waiting tab must neither expire the focus early nor record a duplicate.
   await go(a);await advance(b,2*MIN);assert.equal((await readState(b)).history.length,0);
-  const c=await open();await mirror(c);await a.close({runBeforeUnload:true});
+  const c=await open();await mirror(c);await a.close();
   await active(b);await b.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).history.length===1,KEY);
   await mirror(c);await advance(c,2*MIN);preserved(await readState(b));
   await c.waitForFunction(t=>document.getElementById('historyList').textContent.includes(t),TASK);
