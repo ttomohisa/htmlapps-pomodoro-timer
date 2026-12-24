@@ -3,3 +3,4 @@
 *.part
 .DS_Store
 Thumbs.db
+/test-results/

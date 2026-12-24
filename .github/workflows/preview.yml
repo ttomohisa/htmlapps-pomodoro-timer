@@ -38,13 +38,15 @@ jobs:
     - name: Build and verify standalone HTML
       shell: pwsh
       run: ./scripts/check-repository.ps1
-    - name: Verify layout and offline timer workflows in Chromium
+    - name: Verify preview workflows, layout and offline timer behavior
       shell: pwsh
       run: |
         $testTools = Join-Path $env:RUNNER_TEMP "mobile-footer-tests"
-        npm install --prefix $testTools --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.58.2
-        if ($LASTEXITCODE -ne 0) { throw "Playwright installation failed." }
+        npm install --prefix $testTools --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.58.2 yaml@2.9.1
+        if ($LASTEXITCODE -ne 0) { throw "Test dependency installation failed." }
         $env:NODE_PATH = Join-Path $testTools "node_modules"
+        node --test tests/ci/preview-workflows.test.cjs
+        if ($LASTEXITCODE -ne 0) { throw "Preview workflow regression failed." }
         & (Join-Path $testTools "node_modules/.bin/playwright.cmd") install chromium
         if ($LASTEXITCODE -ne 0) { throw "Chromium installation failed." }
         New-Item -ItemType Directory -Force -Path test-results/mobile-footer | Out-Null
