@@ -6,7 +6,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
-const KEY = 'bk-pomodoro-v1';
+const KEY = 'bk-pomodoro-v2', LEGACY = 'bk-pomodoro-v1';
 const T = Date.UTC(2026, 3, 15, 12);
 const evidence = path.resolve('test-results/mobile-footer');
 const readState = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
@@ -17,7 +17,7 @@ const fixture = {
   history: [{id:'previous',startedAt:T-86400000-900000,endedAt:T-86400000,durationMs:900000,plannedMs:1500000,overtimeMs:0,round:1,intention:'Old draft',distractions:2}],
   presets:[{focus:30,short:5,long:15}]
 };
-async function scenario(browser, file, width, lang, name, run, seed = fixture, init) {
+async function scenario(browser, file, width, lang, name, run, seed = fixture, init, seedKey = KEY) {
   const context = await browser.newContext({viewport:{width,height:width===320?568:900},locale:lang,offline:true,isMobile:width<=620,hasTouch:width<=620,timezoneId:'UTC',acceptDownloads:true,reducedMotion:'reduce'});
   const page = await context.newPage(), errors=[], requests=[];
   page.setDefaultTimeout(6000);
@@ -34,7 +34,7 @@ async function scenario(browser, file, width, lang, name, run, seed = fixture, i
       await page.route(url,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Fixture setup</title>'}),{times:1});
       await page.goto(url);assert.equal(await page.title(),'Fixture setup');
       await page.evaluate(({key,value})=>localStorage.setItem(key,value),
-        {key:KEY,value:typeof seed==='string'?seed:JSON.stringify({...seed,lang})});
+        {key:seedKey,value:typeof seed==='string'?seed:JSON.stringify({...seed,lang})});
       await page.reload();
     }else await page.goto(url);
     await page.locator('#helpButton').waitFor();
@@ -209,13 +209,16 @@ async function main(){
       assert.equal(await p.locator('#intentionInput').inputValue(),''); assert.equal(await p.locator('#timerTime').innerText(),'25:00');
     },null,()=>{
       for(const op of ['getItem','setItem']){const old=Storage.prototype[op]; Storage.prototype[op]=function(key,...args){
-        if(key==='bk-pomodoro-v1')throw new DOMException('Unavailable','SecurityError');return old.call(this,key,...args);
+        if(key==='bk-pomodoro-v1'||key==='bk-pomodoro-v2')throw new DOMException('Unavailable','SecurityError');return old.call(this,key,...args);
       };}
     });
     await scenario(browser,files[0],320,'ja','damaged-save',async p=>{
-      await p.locator('#mobileToggleButton').click(); const s=await readState(p); assert.equal(s.timer.running,true); assert.equal(s.timer.mode,'focus'); assert.deepEqual(s.history,[]);
+      await p.locator('#mobileToggleButton').click(); await advance(p,5000);
+      assert.equal(await p.locator('#timerTime').innerText(),'24:55');
+      assert.ok(await p.locator('#tabNotice').isVisible());
+      assert.equal(await p.evaluate(k=>localStorage.getItem(k),KEY),'{broken','retain unreadable save for recovery');
     },'{broken');
   } finally {await browser.close();}
 }
-module.exports={fixture,KEY,T,evidence,readState,scenario,advance,download};
+module.exports={fixture,KEY,LEGACY,T,evidence,readState,scenario,advance,download};
 if(require.main===module) main().catch(e=>{console.error(e);process.exitCode=1;});

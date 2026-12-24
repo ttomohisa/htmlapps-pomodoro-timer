@@ -19,4 +19,12 @@ Use a separate browser profile so the checks don't change your own timer or hist
 - Leave the default 25-minute focus and 5-minute short break. With proportional breaks off, finishing after a total of 50 minutes of active focus still gives a 5-minute short break. With the option on and Flow overtime actually accrued, the same 50 minutes gives 10 minutes. Add a pause during the focus session: paused time must not increase the break. Finishing without overtime keeps the normal short break. The fourth round must still lead to the configured long break.
 - For a faster manual check, set focus and short break to one minute each, begin a focus phase, let it run for two active minutes, then finish: the short break should be two minutes. Pause/reload during overtime and repeat. Reset the assigned break after a manual +5; it should return to the assigned duration, not the configured base or the extra five minutes.
 
+## Verify multiple tabs and upgrades
+
+Use only synthetic tasks in an isolated profile. With two current-version tabs at the same origin, start and finish a focus session and change both opt-in settings in the controlling tab. Close a secondary tab: the history entry, timer and settings must remain. Check that the other open tab is read-only, does not start another timer or issue duplicate alerts, and can continue from the latest state when the controlling tab closes.
+
+Serve the actual v1.0.5 and v1.1.0 HTML at separate paths on the same test origin alongside v1.1.1. Open an older version, create a test record, then open the new version and confirm the initial migration. Add a new record and enable task privacy in the new version. Close the older tab while the new one stays open. Reopen v1.1.1 and verify that the new options and completed sessions survive. Repeat with both regular and self-extract HTML. Later writes from the old build are deliberately not synchronized back to the new one. Never perform this test on a user's current history.
+
+When browser storage or tab coordination is blocked, confirm that the timer can still operate for the session, that the limitation is visible and that it does not overwrite saved data. Test the actual browser's local-file storage scope separately from same-origin hosted pages.
+
 For repository-wide validation (including Node.js 24 tests), run `./scripts/check-repository.ps1`. This checklist covers manual browser behavior; a passing build alone does not establish that an OS-level floating window or notification appeared.

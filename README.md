@@ -38,6 +38,14 @@ In Settings, choose focus (1–180 minutes), short break (1–60) and long break
 
 The chime is generated locally. System notifications are optional and require permission. Browsers may restrict alerts in the background; the timer recalculates from timestamps when you return.
 
+## Using more than one tab
+
+When this version is opened more than once in the same storage location, one tab controls the saved timer. The other tabs show its state without changing it; close the controlling tab to continue from another. This also prevents a stale tab from overwriting a completed session or a more recent privacy setting. Mini-timer controls belong to the controlling tab. [See the display-only tab](assets/screenshot-tab-en.png).
+
+On the first opening of v1.1.1 in that location, existing valid data is read from the previous storage key and saved separately. An already-open older version can still write its own older data, but cannot overwrite the new version's saved state. It does not synchronize new sessions with v1.1.1: finish using the older tab before upgrading if possible. The earlier storage copy may remain, so if you intend to erase all local app data, close all copies and use the browser's site-data controls. Do not clear site data merely to update.
+
+If this browser cannot coordinate tabs or save locally, the app explains that changes in that session cannot be saved. A previously running timer opens paused in this temporary session. Local exports remain available. If a write fails after the controlling tab has been established, it retains its in-memory changes and shows an unsaved warning; a later successful write clears the warning.
+
 ## Session history
 
 The last 300 completed focus sessions stay in this browser. Today’s totals use the local date a session ended. Filter by Today/All or search your task text. Reuse a past task before starting a new focus session.

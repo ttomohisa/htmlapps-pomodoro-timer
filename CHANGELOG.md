@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.1.1 - 2026-12-24
+
+- Protect the saved timer, history and settings from stale tabs by coordinating current-version tabs and allowing only one tab to control persistent state.
+- Migrate valid older data once to a separate authoritative storage key. Later writes from older open tabs cannot replace the new version's state.
+- Verify legacy/current coexistence, tab closing and handover, storage failures, and both standalone variants. The export formats are unchanged.
+
 ## 1.1.0 - 2026-12-23
 
 - Add an opt-in setting to hide the task name in both kinds of mini timer and in new system notifications. The main tab, saved history and exports are unchanged.
