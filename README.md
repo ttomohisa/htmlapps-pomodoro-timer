@@ -71,3 +71,7 @@ For a new deployment, set **Settings → Pages → Build and deployment → Sour
 A stable version increase merged into `main` triggers the [release workflow](.github/workflows/release.yml). After validation it tags that commit as `v<version>` and publishes the two HTML downloads; it doesn't move an existing tag or replace published files. [Pages deployment](.github/workflows/deploy-pages.yml) runs separately.
 
 [Offline checks](VERIFY_OFFLINE.md) · [Specification](APP_SPEC.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
