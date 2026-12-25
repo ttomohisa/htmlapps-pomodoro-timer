@@ -30,7 +30,7 @@ test('Help app information remains bilingual with a single UTC build value and a
   assert.equal(a.el('aboutLabel').textContent,'アプリ情報');const b=a.el('builtAt');
   const ver=a.el('buildVersion').textContent;assert.match(ver,/^\d+\.\d+\.\d+$/);assert.equal(a.el('footerVersion').textContent,'v'+ver);
   assert.equal(b.textContent,b.attributes.datetime.slice(0,16).replace('T',' ')+' UTC');
-  a.click('languageButton');assert.equal(a.el('aboutLabel').textContent,'App information');assert.equal(a.el('versionLabel').textContent,'Version');
+  a.click('languageButton');assert.equal(a.el('aboutLabel').textContent,'About this app');assert.equal(a.el('versionLabel').textContent,'Version');
   assert.equal(a.el('buildVersion').textContent,ver);
 });
 test('English today and filtered history distinguish zero, one, and more than one',()=>{

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.1.3 - 2026-12-25
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## 1.1.2 - 2026-12-24
 
 - Incorporate the remaining applicable fixes from the superseded v1.0.5 work without rolling back later behavior: avoid an immediately obsolete Flow alert when +5 is pressed before the deadline transition is rendered, and keep round indicators stable between updates.

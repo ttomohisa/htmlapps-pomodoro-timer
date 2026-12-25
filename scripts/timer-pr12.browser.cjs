@@ -206,7 +206,7 @@ async function previousRelease(p,nextFile){
   const b=await p.context().newPage(),errors=[],body=await fs.readFile(nextFile);
   b.on('pageerror',e=>errors.push(e.message));
   await b.route(p.url(),r=>r.fulfill({contentType:'text/html',body}));await b.goto(p.url());await mirror(b);
-  assert.equal(await $(b,'buildVersion').textContent(),'1.1.2');assert.deepEqual(await readState(b),old);
+  assert.equal(await $(b,'buildVersion').textContent(),require('../app.config.json').version);assert.deepEqual(await readState(b),old);
   await p.close();await ready(b);assert.deepEqual(await readState(b),old);
   await b.reload();await ready(b);assert.deepEqual(await readState(b),old);
   assert.deepEqual(errors,[]);

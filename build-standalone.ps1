@@ -51,6 +51,7 @@ $assetBundle = [ordered]@{ schemaVersion = 1; dependencies = [ordered]@{} }
 
 Write-Step "Generating standalone HTML"
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
 $assetBundleJson = ConvertTo-SafeJson $assetBundle 20
 $replacements = [ordered]@{
   "__APP_CONFIG_JSON__" = ConvertTo-SafeJson $appConfig 20

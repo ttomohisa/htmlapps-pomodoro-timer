@@ -17,8 +17,8 @@ async function layout(browser,file,lang,width,height){
     await page.goto(pathToFileURL(path.resolve(file)).href); await $('helpButton').waitFor();
     if(await page.locator('html').getAttribute('lang')!==lang) await $('languageButton').click();
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
-    assert.equal(await $('appFooter').isVisible(),!phone); assert.equal(await $('mobileDock').isVisible(),phone);
-    assert.equal(await $('localBadge').isVisible(),!phone);
+    assert.equal(await $('appFooter').isVisible(),width>820&&!landscape); assert.equal(await $('mobileDock').isVisible(),phone);
+    assert.equal(await $('localBadge').isVisible(),width>820&&!landscape);
     assert.equal((await $('localBadge').textContent()).trim(),lang==='en'?'Fully local processing':'完全ローカル処理');
     assert.equal(await $('footerVersion').textContent(),'v'+expectedVersion);
     assert.equal(await page.locator('#appFooter a').getAttribute('href'),'https://github.com/ttomohisa/htmlapps-pomodoro-timer');
@@ -55,7 +55,7 @@ async function layout(browser,file,lang,width,height){
     assert.equal(await menu.getAttribute('open'),null); assert.ok(await summary.evaluate(el=>document.activeElement===el));
     await $('helpButton').click(); const d=$('helpDialog'),body=d.locator('.dialog-body'),info=$('appInfo'),about=info.locator('summary').first();
     assert.ok(await body.evaluate(el=>el.lastElementChild.id==='appInfo'),'app info is last');
-    assert.equal(await info.getAttribute('open'),null); assert.match(await about.innerText(),lang==='ja'?/アプリ情報/:/App info/i);
+    assert.equal(await info.getAttribute('open'),null); assert.match(await about.innerText(),lang==='ja'?/アプリ情報/:/About this app/i);
     await about.focus(); await page.keyboard.press('Enter'); assert.notEqual(await info.getAttribute('open'),null);
     assert.equal(await $('buildVersion').innerText(),expectedVersion); assert.equal(await $('buildLicense').innerText(),'MIT License');
     const stamp=await $('builtAt').getAttribute('datetime'); assert.ok(Number.isFinite(Date.parse(stamp)),'build timestamp is valid');
@@ -93,7 +93,7 @@ async function main(){
   fs.mkdirSync(evidence,{recursive:true});
   const browser=await chromium.launch(process.env.POMODORO_CHROMIUM?{executablePath:process.env.POMODORO_CHROMIUM}:{});
   try{
-    for(const lang of ['ja','en'])for(const [w,h] of [[1360,900],[621,568],[620,568],[320,568],[393,252],[667,375],[760,360]])await layout(browser,'dist/index.html',lang,w,h);
+    for(const lang of ['ja','en'])for(const [w,h] of [[1360,900],[821,568],[820,568],[621,568],[620,568],[320,568],[393,252],[667,375],[760,360]])await layout(browser,'dist/index.html',lang,w,h);
     await layout(browser,'pomodoro-timer.html','en',360,640);await layout(browser,'dist/index.self-extract.html','ja',360,640);
   }finally{await browser.close();}
 }

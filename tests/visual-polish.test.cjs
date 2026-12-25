@@ -45,7 +45,7 @@ test('cards are flat and subdued, without the timer stripe or PiP gradient',()=>
   assert.doesNotMatch(top,/class="btn primary pip-button/);
   assert.match(top,/rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/);
   assert.doesNotMatch(html,/id="pipTitle"/);
-  assert.match(html,/<footer id="appFooter">[\s\S]*?id="footerVersion"[\s\S]*?MIT License[\s\S]*?https:\/\/github.com\/ttomohisa\/htmlapps-pomodoro-timer/);
+  assert.match(html,/<footer data-bk-footer id="appFooter">[\s\S]*?id="footerVersion"[\s\S]*?(?:<!--BK:LICENSE-->|MIT License)[\s\S]*?https:\/\/github.com\/ttomohisa\/htmlapps-pomodoro-timer/);
 
 });
 test('export actions start folded, and explain the scope of CSV versus JSON',()=>{
