@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4 - 2026-12-26
+
+- Keep the Undo action out of keyboard navigation while its notification is hidden.
+
 ## Unreleased
 
 ## 1.1.3 - 2026-12-25

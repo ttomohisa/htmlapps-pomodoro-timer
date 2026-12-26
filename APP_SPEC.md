@@ -2,7 +2,7 @@
 
 ## 1. Product identity
 
-- **Current version:** 1.1.3
+- **Current version:** 1.1.4
 - **Working name:** Pomodoro Timer / ポモドーロタイマー
 - **One-sentence purpose:** Keep the current focus session visible and controllable in a small Picture-in-Picture window while the user works elsewhere.
 - **Primary users:** People who work in browser tabs, editors, spreadsheets, and desktop apps and want a lightweight focus timer without an account.
@@ -108,3 +108,7 @@ Current stable desktop/mobile Chromium, Firefox, and Safari for the normal timer
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
+
+## v1.1.4 — Interaction requirements
+
+Keep the Undo action out of keyboard navigation while its notification is hidden.
