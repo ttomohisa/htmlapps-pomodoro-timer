@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "builder": "single-html-app-template-compatible/1.0",
-  "generatedAtUtc": "2026-12-26T02:15:51.0806726Z",
+  "generatedAtUtc": "2026-12-27T13:58:18.5241758Z",
   "app": {
     "name": "Pomodoro Timer",
     "slug": "pomodoro-timer",
-    "version": "1.1.4"
+    "version": "1.1.5"
   },
   "dependencies": []
 }

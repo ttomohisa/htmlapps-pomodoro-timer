@@ -248,7 +248,7 @@
 
   <footer data-bk-footer id="appFooter"><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-pomodoro-timer" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
-  <div class="mobile-dock" id="mobileDock" role="group" aria-label="タイマー操作"><button class="dock-btn" id="mobileAddButton" type="button" aria-label="5分追加">+5</button><button class="dock-btn primary" id="mobileToggleButton" type="button">スタート</button><button class="dock-btn" id="mobileFinishButton" type="button" aria-label="Complete and advance"><svg viewBox="0 0 24 24" fill="none"><path d="m6 12 4 4 8-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div class="mobile-dock" id="mobileDock" role="region" aria-label="タイマー操作"><button class="dock-btn" id="mobileAddButton" type="button" aria-label="5分追加">+5</button><button class="dock-btn primary" id="mobileToggleButton" type="button">スタート</button><button class="dock-btn" id="mobileFinishButton" type="button" aria-label="Complete and advance"><svg viewBox="0 0 24 24" fill="none"><path d="m6 12 4 4 8-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-message" id="toastMessage"></span><button class="toast-action" id="toastAction" type="button"></button></div>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle" data-bk-panel="help"><div class="dialog-header"><h2 id="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="helpClose" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="dialog-body" id="helpBody"><div id="helpContent"></div><details data-bk-about class="build-details" id="appInfo">
@@ -286,7 +286,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
           </details>
-        <div data-bk-info data-name="Pomodoro Timer" data-version="1.1.4" data-built="2026-12-26 02:15 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Pomodoro Timer" data-version="1.1.5" data-built="2026-12-27 13:58 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-pomodoro-timer" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-pomodoro-timer</a></div>
           <div class="bk-actions">
@@ -321,14 +321,14 @@ SOFTWARE.</pre>
 
   <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><div class="confirm-body"><h2 id="confirmTitle"></h2><p id="confirmMessage"></p><div class="confirm-actions"><button class="btn" id="confirmCancel" type="button">キャンセル</button><button class="btn danger-solid" id="confirmOk" type="button">実行</button></div></div></dialog>
 
-  <video id="pipVideo" muted playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video>
+  <video id="pipVideo" aria-hidden="true" muted playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video>
   <canvas id="pipCanvas" width="560" height="315" style="display:none"></canvas>
 
   <script>
   (()=>{
     'use strict';
-    const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Pomodoro Timer","nameJa":"ポモドーロタイマー","slug":"pomodoro-timer","version":"1.1.4","description":"A local-first Pomodoro timer designed around an interactive Picture-in-Picture mini panel.","descriptionJa":"操作できるPicture-in-Pictureミニパネルを中心に設計した、ローカル完結のポモドーロタイマーです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pomodoro-timer"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}};
-    const BUILD_MANIFEST={"schemaVersion":1,"builder":"single-html-app-template-compatible/1.0","generatedAtUtc":"2026-12-26T02:15:51.0806726Z","app":{"name":"Pomodoro Timer","slug":"pomodoro-timer","version":"1.1.4"},"dependencies":[]};
+    const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Pomodoro Timer","nameJa":"ポモドーロタイマー","slug":"pomodoro-timer","version":"1.1.5","description":"A local-first Pomodoro timer designed around an interactive Picture-in-Picture mini panel.","descriptionJa":"操作できるPicture-in-Pictureミニパネルを中心に設計した、ローカル完結のポモドーロタイマーです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-pomodoro-timer"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}};
+    const BUILD_MANIFEST={"schemaVersion":1,"builder":"single-html-app-template-compatible/1.0","generatedAtUtc":"2026-12-27T13:58:18.5241758Z","app":{"name":"Pomodoro Timer","slug":"pomodoro-timer","version":"1.1.5"},"dependencies":[]};
     const EMBEDDED_ASSETS_B64="eyJzY2hlbWFWZXJzaW9uIjoxLCJkZXBlbmRlbmNpZXMiOnt9fQ==";
     void EMBEDDED_ASSETS_B64;
 
