@@ -79,3 +79,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.1.4
 
 Keep the Undo action out of keyboard navigation while its notification is hidden.
+
+## v1.1.5
+
+Hidden media used for processing is skipped by screen readers. A named region makes it easier to navigate to the timer controls with assistive technology.

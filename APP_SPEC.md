@@ -2,7 +2,7 @@
 
 ## 1. Product identity
 
-- **Current version:** 1.1.4
+- **Current version:** 1.1.5
 - **Working name:** Pomodoro Timer / ポモドーロタイマー
 - **One-sentence purpose:** Keep the current focus session visible and controllable in a small Picture-in-Picture window while the user works elsewhere.
 - **Primary users:** People who work in browser tabs, editors, spreadsheets, and desktop apps and want a lightweight focus timer without an account.
@@ -112,3 +112,7 @@ Current stable desktop/mobile Chromium, Firefox, and Safari for the normal timer
 ## v1.1.4 — Interaction requirements
 
 Keep the Undo action out of keyboard navigation while its notification is hidden.
+
+## v1.1.5 — Interaction requirements
+
+Hidden media used for processing is skipped by screen readers. A named region makes it easier to navigate to the timer controls with assistive technology.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5 - 2026-12-27
+
+- Hidden media used for processing is skipped by screen readers. A named region makes it easier to navigate to the timer controls with assistive technology.
+
 ## 1.1.4 - 2026-12-26
 
 - Keep the Undo action out of keyboard navigation while its notification is hidden.
